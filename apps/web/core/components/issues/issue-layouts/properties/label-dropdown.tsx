@@ -164,10 +164,16 @@ export function LabelDropdown(props: ILabelDropdownProps) {
   const handleAddLabel = async (labelName: string) => {
     if (!projectId) return;
     setSubmitting(true);
-    const createdLabel = await createLabel(workspaceSlug, projectId, { name: labelName, color: getRandomLabelColor() });
-    onChange([...value, createdLabel.id]);
-    setQuery("");
-    setSubmitting(false);
+    try {
+      const createdLabel = await createLabel(workspaceSlug, projectId, {
+        name: labelName,
+        color: getRandomLabelColor(),
+      });
+      onChange([...value, createdLabel.id]);
+      setQuery("");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const searchInputKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {

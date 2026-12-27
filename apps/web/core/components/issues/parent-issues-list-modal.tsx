@@ -150,53 +150,74 @@ export function ParentIssuesListModal({
                 />
               ) : (
                 <ul className={`text-13 ${issues.length > 0 ? "p-2" : ""}`}>
-                  {issues.map((issue) => (
-                    <Combobox.Option
-                      key={issue.id}
-                      value={issue}
-                      className={({ active, selected }) =>
-                        `group my-0.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-secondary select-none ${
-                          active ? "bg-layer-1 text-primary" : ""
-                        } ${selected ? "text-primary" : ""}`
-                      }
-                    >
-                      <div className="flex flex-grow items-center gap-2 truncate">
-                        <span
-                          className="block h-1.5 w-1.5 flex-shrink-0 rounded-full"
-                          style={{
-                            backgroundColor: issue.state__color,
-                          }}
-                        />
-                        <span className="flex-shrink-0">
-                          <IssueIdentifier
-                            projectId={issue.project_id}
-                            issueTypeId={issue.type_id}
-                            projectIdentifier={issue.project__identifier}
-                            issueSequenceId={issue.sequence_id}
-                            size="xs"
-                            variant="secondary"
-                          />
-                        </span>{" "}
-                        <span className="truncate">{issue.name}</span>
-                      </div>
-                      <a
-                        href={generateWorkItemLink({
-                          workspaceSlug: workspaceSlug.toString(),
-                          projectId: issue?.project_id,
-                          issueId: issue?.id,
-                          projectIdentifier: issue.project__identifier,
-                          sequenceId: issue?.sequence_id,
-                        })}
-                        target="_blank"
-                        aria-label="Open work item in new tab"
-                        className="relative z-1 hidden flex-shrink-0 text-secondary group-hover:block hover:text-primary"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
+                  {issues.map((issue) => {
+                    // Work items (typically epics) with a saved color render as a colored label.
+                    const color = /^#[0-9a-f]{6}$/i.test(issue.color ?? "") ? issue.color : undefined;
+                    return (
+                      <Combobox.Option
+                        key={issue.id}
+                        value={issue}
+                        className={({ active, selected }) =>
+                          `group my-0.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-secondary select-none ${
+                            active ? "bg-layer-1 text-primary" : ""
+                          } ${selected ? "text-primary" : ""}`
+                        }
                       >
-                        <Rocket className="h-4 w-4" />
-                      </a>
-                    </Combobox.Option>
-                  ))}
+                        <div className="flex flex-grow items-center gap-2 truncate">
+                          <span
+                            className="block h-1.5 w-1.5 flex-shrink-0 rounded-full"
+                            style={{
+                              backgroundColor: issue.state__color,
+                            }}
+                          />
+                          <span
+                            data-testid={color ? "parent-option-color-label" : undefined}
+                            className={
+                              color
+                                ? "flex min-w-0 items-center gap-2 rounded-sm border px-1.5 py-0.5 text-primary"
+                                : "flex min-w-0 items-center gap-2"
+                            }
+                            style={color ? { borderColor: color, backgroundColor: `${color}18` } : undefined}
+                          >
+                            {color && (
+                              <span
+                                className="size-2.5 flex-shrink-0 rounded-xs"
+                                style={{ backgroundColor: color }}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="flex-shrink-0">
+                              <IssueIdentifier
+                                projectId={issue.project_id}
+                                issueTypeId={issue.type_id}
+                                projectIdentifier={issue.project__identifier}
+                                issueSequenceId={issue.sequence_id}
+                                size="xs"
+                                variant="secondary"
+                              />
+                            </span>
+                            <span className="truncate">{issue.name}</span>
+                          </span>
+                        </div>
+                        <a
+                          href={generateWorkItemLink({
+                            workspaceSlug: workspaceSlug.toString(),
+                            projectId: issue?.project_id,
+                            issueId: issue?.id,
+                            projectIdentifier: issue.project__identifier,
+                            sequenceId: issue?.sequence_id,
+                          })}
+                          target="_blank"
+                          aria-label="Open work item in new tab"
+                          className="relative z-1 hidden flex-shrink-0 text-secondary group-hover:block hover:text-primary"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Rocket className="h-4 w-4" />
+                        </a>
+                      </Combobox.Option>
+                    );
+                  })}
                 </ul>
               )}
             </>

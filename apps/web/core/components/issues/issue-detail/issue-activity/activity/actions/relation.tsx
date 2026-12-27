@@ -11,7 +11,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { getRelationActivityContent, useTimeLineRelationOptions } from "@/plane-web/components/relations";
 import type { TIssueRelationTypes } from "@plane/types";
 //
-import { IssueActivityBlockComponent } from "./";
+import { IssueActivityBlockComponent } from "./helpers/activity-block";
 
 type TIssueRelationActivity = { activityId: string; ends: "top" | "bottom" | undefined };
 

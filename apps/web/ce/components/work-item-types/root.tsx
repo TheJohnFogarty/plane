@@ -385,6 +385,7 @@ export const WorkItemTypesRoot = observer(function WorkItemTypesRoot(props: Prop
                   )}
                   {!type.is_default && isAdmin && (
                     <button
+                      aria-label={t("common.delete")}
                       type="button"
                       onClick={() => issueTypeStore.deleteIssueType(workspaceSlug, projectId, type.id)}
                       className="text-custom-text-300 hover:text-red-500"

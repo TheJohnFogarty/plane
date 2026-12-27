@@ -75,6 +75,7 @@ export function DataTable<TData, TValue>({ columns, data, searchPlaceholder, act
           )}
           {!isSearchOpen && (
             <button
+              aria-label={t("search")}
               type="button"
               className="-mr-5 grid place-items-center rounded-sm p-2 text-placeholder hover:bg-layer-1"
               onClick={() => {
@@ -97,8 +98,11 @@ export function DataTable<TData, TValue>({ columns, data, searchPlaceholder, act
             <input
               ref={inputRef}
               className="w-full max-w-[234px] border-none bg-transparent text-13 text-primary placeholder:text-placeholder focus:outline-none"
+              aria-label={t("search")}
               placeholder="Search"
-              value={table.getColumn(table.getHeaderGroups()?.[0]?.headers?.[0]?.id)?.getFilterValue() as string}
+              value={
+                (table.getColumn(table.getHeaderGroups()?.[0]?.headers?.[0]?.id)?.getFilterValue() as string) ?? ""
+              }
               onChange={(e) => {
                 const columnId = table.getHeaderGroups()?.[0]?.headers?.[0]?.id;
                 if (columnId) table.getColumn(columnId)?.setFilterValue(e.target.value);
@@ -111,6 +115,7 @@ export function DataTable<TData, TValue>({ columns, data, searchPlaceholder, act
             />
             {isSearchOpen && (
               <button
+                aria-label={t("close")}
                 type="button"
                 className="grid place-items-center"
                 onClick={() => {

@@ -25,6 +25,7 @@ type Props = {
 
 export const FilterCycle = observer(function FilterCycle(props: Props) {
   const { appliedFilters, handleUpdate, searchQuery } = props;
+  const appliedFiltersMembership = new Set(appliedFilters ?? []);
 
   // hooks
   const { projectId } = useParams();
@@ -74,7 +75,7 @@ export const FilterCycle = observer(function FilterCycle(props: Props) {
                 {sortedOptions.slice(0, itemsToRender).map((cycle) => (
                   <FilterOption
                     key={cycle.id}
-                    isChecked={Boolean(appliedFilters?.includes(cycle.id))}
+                    isChecked={Boolean(appliedFiltersMembership.has(cycle.id))}
                     onClick={() => handleUpdate(cycle.id)}
                     icon={
                       <CycleGroupIcon cycleGroup={cycleStatus(cycle?.status)} className="h-3.5 w-3.5 flex-shrink-0" />

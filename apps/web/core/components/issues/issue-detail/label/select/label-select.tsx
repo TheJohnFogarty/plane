@@ -109,10 +109,16 @@ export const IssueLabelSelect = observer(function IssueLabelSelect(props: IIssue
 
   const handleAddLabel = async (labelName: string) => {
     setSubmitting(true);
-    const createdLabel = await onAddLabel(workspaceSlug, projectId, { name: labelName, color: getRandomLabelColor() });
-    onSelect([...values, createdLabel.id]);
-    setQuery("");
-    setSubmitting(false);
+    try {
+      const createdLabel = await onAddLabel(workspaceSlug, projectId, {
+        name: labelName,
+        color: getRandomLabelColor(),
+      });
+      onSelect([...values, createdLabel.id]);
+      setQuery("");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (!issueId || !values) return <></>;

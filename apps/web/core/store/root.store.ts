@@ -142,7 +142,10 @@ export class CoreRootStore {
     this.automation = new AutomationStore(this);
   }
 
+  dispose = () => this.issue.dispose();
+
   resetOnSignOut() {
+    this.issue.dispose();
     // handling the system theme when user logged out from the app
     localStorage.setItem("theme", "system");
     void setLanguage(FALLBACK_LANGUAGE);

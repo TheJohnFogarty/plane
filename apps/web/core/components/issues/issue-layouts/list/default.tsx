@@ -25,11 +25,18 @@ import type {
 // components
 import { MultipleSelectGroup } from "@/components/core/multiple-select";
 // hooks
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 // utils
 import type { GroupDropLocation } from "../utils";
-import { getGroupByColumns, getListGroupIssueIds, isWorkspaceLevel, isSubGrouped } from "../utils";
+import {
+  getGroupByColumns,
+  getListGroupIssueIds,
+  isWorkspaceLevel,
+  isSubGrouped,
+  withLoadedEpicColumns,
+} from "../utils";
 import { ListGroup } from "./list-group";
 import type { TRenderQuickActions } from "./list-view-types";
 
@@ -83,17 +90,22 @@ export const List = observer(function List(props: IList) {
   } = props;
 
   const storeType = useIssueStoreType();
+  const {
+    issue: { getIssueById },
+  } = useIssueDetail();
   // plane web hooks
   const isBulkOperationsEnabled = useBulkOperationStatus();
 
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  const groups = getGroupByColumns({
+  const baseGroups = getGroupByColumns({
     groupBy: group_by as GroupByColumnTypes,
     includeNone: true,
     isWorkspaceLevel: isWorkspaceLevel(storeType),
     isEpic: isEpic,
   });
+  const groups =
+    baseGroups && group_by === "epic" ? withLoadedEpicColumns(baseGroups, groupedIssueIds, getIssueById) : baseGroups;
 
   // Enable Auto Scroll for Main Kanban
   useEffect(() => {

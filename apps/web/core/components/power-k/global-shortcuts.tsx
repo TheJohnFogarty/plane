@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // hooks
@@ -46,7 +46,10 @@ export const GlobalShortcutsProvider = observer(function GlobalShortcutsProvider
 
   // Store context in ref to avoid recreation on context changes
   const contextRef = useRef(context);
-  contextRef.current = context;
+
+  useLayoutEffect(() => {
+    contextRef.current = context;
+  }, [context]);
 
   // Store handler in ref to avoid recreation on context changes
   const handlerRef = useRef<ShortcutHandler | null>(null);

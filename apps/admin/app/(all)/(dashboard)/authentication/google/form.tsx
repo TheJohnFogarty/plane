@@ -63,6 +63,7 @@ export function InstanceGoogleConfigForm(props: Props) {
         <>
           Your client ID lives in your Google API Console.{" "}
           <a
+            aria-label="Learn more about Google OAuth client IDs"
             tabIndex={-1}
             href="https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow#creatingcred"
             target="_blank"
@@ -85,6 +86,7 @@ export function InstanceGoogleConfigForm(props: Props) {
         <>
           Your client secret should also be in your Google API Console.{" "}
           <a
+            aria-label="Learn more about Google OAuth credentials"
             tabIndex={-1}
             href="https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid"
             target="_blank"
@@ -116,6 +118,7 @@ export function InstanceGoogleConfigForm(props: Props) {
           We will auto-generate this. Paste this into your{" "}
           <CodeBlock darkerShade>Authorized JavaScript origins</CodeBlock> field. For this OAuth client{" "}
           <a
+            aria-label="Google OAuth client settings"
             href="https://console.cloud.google.com/apis/credentials/oauthclient"
             target="_blank"
             className="text-accent-primary hover:underline"
@@ -138,6 +141,7 @@ export function InstanceGoogleConfigForm(props: Props) {
           We will auto-generate this. Paste this into your <CodeBlock darkerShade>Authorized Redirect URI</CodeBlock>{" "}
           field. For this OAuth client{" "}
           <a
+            aria-label="Google OAuth client settings"
             href="https://console.cloud.google.com/apis/credentials/oauthclient"
             target="_blank"
             className="text-accent-primary hover:underline"

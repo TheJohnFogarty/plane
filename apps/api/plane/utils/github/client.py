@@ -321,12 +321,28 @@ class GitHubAppClient:
     def get_branch(self, owner: str, repo: str, branch: str) -> Dict[str, Any]:
         return self.request("GET", f"/repos/{owner}/{repo}/branches/{branch}")
 
-    def list_branches(self, owner: str, repo: str, per_page: int = 100) -> List[Dict[str, Any]]:
-        data = self.request(
-            "GET",
-            f"/repos/{owner}/{repo}/branches?per_page={per_page}",
-        )
-        return data or []
+    def list_branches(
+        self,
+        owner: str,
+        repo: str,
+        per_page: int = 100,
+        max_pages: int = 20,
+    ) -> tuple[List[Dict[str, Any]], bool]:
+        page_size = min(max(int(per_page), 1), 100)
+        page_limit = max(int(max_pages), 1)
+        branches: List[Dict[str, Any]] = []
+        for page in range(1, page_limit + 1):
+            data = self.request(
+                "GET",
+                f"/repos/{owner}/{repo}/branches?per_page={page_size}&page={page}",
+            )
+            page_items = data if isinstance(data, list) else []
+            if not page_items:
+                return branches, False
+            branches.extend(page_items)
+            if len(page_items) < page_size:
+                return branches, False
+        return branches, True
 
     def list_pull_requests(
         self,

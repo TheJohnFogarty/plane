@@ -14,9 +14,38 @@ export type TTabPreferences = {
 };
 
 // Constants
-export const TAB_PREFS_KEY = "plane_tab_prefs";
+export const TAB_PREFS_KEY = "plane_tab_prefs:v1";
+const LEGACY_TAB_PREFS_KEY = "plane_tab_prefs";
 export const DEFAULT_TAB_KEY: TIssueLayoutPathSlug = "list";
 export const LEGACY_WORK_ITEMS_TAB_KEY = "work_items";
+
+const readTabPreferences = (): Record<string, TTabPreferences> => {
+  const stored = localStorage.getItem(TAB_PREFS_KEY) ?? localStorage.getItem(LEGACY_TAB_PREFS_KEY);
+  let parsed: unknown;
+  try {
+    parsed = stored ? JSON.parse(stored) : {};
+  } catch {
+    return {};
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+  return Object.fromEntries(
+    Object.entries(parsed).flatMap(([projectId, value]) => {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+      const preferences = value as Partial<TTabPreferences>;
+      return [
+        [
+          projectId,
+          {
+            defaultTab: typeof preferences.defaultTab === "string" ? preferences.defaultTab : DEFAULT_TAB_KEY,
+            hiddenTabs: Array.isArray(preferences.hiddenTabs)
+              ? preferences.hiddenTabs.filter((tab): tab is string => typeof tab === "string")
+              : [],
+          },
+        ],
+      ];
+    })
+  );
+};
 
 /**
  * Get tab preferences for a specific project from localStorage
@@ -25,16 +54,13 @@ export const LEGACY_WORK_ITEMS_TAB_KEY = "work_items";
  */
 export const getTabPreferences = (projectId: string): TTabPreferences => {
   try {
-    const stored = localStorage.getItem(TAB_PREFS_KEY);
-    if (stored) {
-      const allPrefs = JSON.parse(stored);
-      return (
-        allPrefs[projectId] || {
+    const allPrefs = readTabPreferences();
+    return Object.hasOwn(allPrefs, projectId)
+      ? allPrefs[projectId]
+      : {
           defaultTab: DEFAULT_TAB_KEY,
           hiddenTabs: [],
-        }
-      );
-    }
+        };
   } catch (error) {
     console.error("Error reading tab preferences:", error);
   }
@@ -51,10 +77,8 @@ export const getTabPreferences = (projectId: string): TTabPreferences => {
  */
 export const saveTabPreferences = (projectId: string, preferences: TTabPreferences): void => {
   try {
-    const stored = localStorage.getItem(TAB_PREFS_KEY);
-    const allPrefs = stored ? JSON.parse(stored) : {};
-    allPrefs[projectId] = preferences;
-    localStorage.setItem(TAB_PREFS_KEY, JSON.stringify(allPrefs));
+    const allPrefs = readTabPreferences();
+    localStorage.setItem(TAB_PREFS_KEY, JSON.stringify({ ...allPrefs, [projectId]: preferences }));
   } catch (error) {
     console.error("Error saving tab preferences:", error);
   }

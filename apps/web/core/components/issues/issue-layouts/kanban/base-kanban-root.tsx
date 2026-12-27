@@ -20,6 +20,7 @@ import { useIssues } from "@/hooks/store/use-issues";
 import { useKanbanView } from "@/hooks/store/use-kanban-view";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useDisplayCustomPropertyValues } from "@/hooks/use-display-custom-property-values";
+import { useEpicGroupOptions } from "@/hooks/use-epic-group-options";
 import { useGroupIssuesDragNDrop } from "@/hooks/use-group-dragndrop";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
@@ -93,6 +94,7 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
 
   const sub_group_by = displayFilters?.sub_group_by;
   const group_by = displayFilters?.group_by;
+  useEpicGroupOptions(group_by, sub_group_by);
 
   const orderBy = displayFilters?.order_by;
 

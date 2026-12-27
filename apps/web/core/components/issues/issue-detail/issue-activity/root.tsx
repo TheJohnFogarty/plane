@@ -4,12 +4,13 @@
  * See the LICENSE file for details.
  */
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import uniq from "lodash-es/uniq";
+import { ChevronRight } from "lucide-react";
 import { observer } from "mobx-react";
 // plane package imports
 import type { TActivityFilters } from "@plane/constants";
-import { E_SORT_ORDER, defaultActivityFilters, EUserPermissions } from "@plane/constants";
+import { E_SORT_ORDER, EActivityFilterType, defaultActivityFilters, EUserPermissions } from "@plane/constants";
 import { useLocalStorage } from "@plane/hooks";
 // i18n
 import { useTranslation } from "@plane/i18n";
@@ -43,6 +44,8 @@ export type TActivityOperations = {
   uploadCommentAsset: (blockId: string, file: File, commentId?: string) => Promise<TFileSignedURLResponse>;
 };
 
+const COMMENT_ONLY_FILTERS: TActivityFilters[] = [EActivityFilterType.COMMENT];
+
 export const IssueActivity = observer(function IssueActivity(props: TIssueActivity) {
   const { workspaceSlug, projectId, issueId, disabled = false, isIntakeIssue = false } = props;
   // i18n
@@ -53,6 +56,7 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
     defaultActivityFilters
   );
   const { setValue: setSortOrder, storedValue: sortOrder } = useLocalStorage("activity_sort_order", E_SORT_ORDER.ASC);
+  const [isActivityOpen, setIsActivityOpen] = useState(false);
   // store hooks
   const {
     issue: { getIssueById },
@@ -104,11 +108,15 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   );
   if (!project) return <></>;
 
+  const filters = selectedFilters || defaultActivityFilters;
+  const showComments = filters.includes(EActivityFilterType.COMMENT);
+  const historyFilters = filters.filter((filter) => filter !== EActivityFilterType.COMMENT);
+
   return (
     <div className="space-y-4">
-      {/* header */}
+      {/* comments */}
       <div className="flex items-center justify-between">
-        <div className="text-h5-medium text-primary">{t("common.activity")}</div>
+        <div className="text-h5-medium text-primary">{t("common.comments")}</div>
         <div className="flex items-center gap-2">
           {isWorklogButtonEnabled && (
             <IssueActivityWorklogCreateButton
@@ -119,35 +127,62 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
             />
           )}
           <ActivitySortRoot sortOrder={sortOrder || E_SORT_ORDER.ASC} toggleSort={toggleSortOrder} />
+        </div>
+      </div>
+      <div className="space-y-3">
+        {!disabled && sortOrder === E_SORT_ORDER.DESC && renderCommentCreationBox}
+        {showComments && (
+          <IssueActivityCommentRoot
+            projectId={projectId}
+            workspaceSlug={workspaceSlug}
+            isIntakeIssue={isIntakeIssue}
+            issueId={issueId}
+            selectedFilters={COMMENT_ONLY_FILTERS}
+            commentsOnly
+            activityOperations={activityOperations}
+            showAccessSpecifier={!!project.anchor}
+            disabled={disabled}
+            sortOrder={sortOrder || E_SORT_ORDER.ASC}
+          />
+        )}
+        {!disabled && sortOrder !== E_SORT_ORDER.DESC && renderCommentCreationBox}
+      </div>
+
+      {/* activity history, collapsed by default */}
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          aria-expanded={isActivityOpen}
+          onClick={() => setIsActivityOpen((prev) => !prev)}
+          className="flex items-center gap-1.5 text-h5-medium text-primary"
+        >
+          <ChevronRight
+            className={`size-4 shrink-0 text-tertiary transition-transform ${isActivityOpen ? "rotate-90" : ""}`}
+          />
+          {t("common.activity")}
+        </button>
+        {isActivityOpen && (
           <ActivityFilterRoot
-            selectedFilters={selectedFilters || defaultActivityFilters}
+            selectedFilters={filters}
             toggleFilter={toggleFilter}
             isIntakeIssue={isIntakeIssue}
             projectId={projectId}
           />
-        </div>
+        )}
       </div>
-
-      {/* rendering activity */}
-      <div className="space-y-3">
-        <div className="min-h-[200px]">
-          <div className="space-y-3">
-            {!disabled && sortOrder === E_SORT_ORDER.DESC && renderCommentCreationBox}
-            <IssueActivityCommentRoot
-              projectId={projectId}
-              workspaceSlug={workspaceSlug}
-              isIntakeIssue={isIntakeIssue}
-              issueId={issueId}
-              selectedFilters={selectedFilters || defaultActivityFilters}
-              activityOperations={activityOperations}
-              showAccessSpecifier={!!project.anchor}
-              disabled={disabled}
-              sortOrder={sortOrder || E_SORT_ORDER.ASC}
-            />
-            {!disabled && sortOrder === E_SORT_ORDER.ASC && renderCommentCreationBox}
-          </div>
-        </div>
-      </div>
+      {isActivityOpen && (
+        <IssueActivityCommentRoot
+          projectId={projectId}
+          workspaceSlug={workspaceSlug}
+          isIntakeIssue={isIntakeIssue}
+          issueId={issueId}
+          selectedFilters={historyFilters}
+          activityOperations={activityOperations}
+          showAccessSpecifier={!!project.anchor}
+          disabled={disabled}
+          sortOrder={sortOrder || E_SORT_ORDER.ASC}
+        />
+      )}
     </div>
   );
 });

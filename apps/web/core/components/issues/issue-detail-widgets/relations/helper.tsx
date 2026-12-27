@@ -13,6 +13,8 @@ import { EIssueServiceType } from "@plane/types";
 import { copyUrlToClipboard } from "@plane/utils";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+// local imports
+import { notifyBlockedCompletion } from "../../blocked-work-item";
 
 export type TRelationIssueOperations = {
   copyLink: (path: string) => void;
@@ -46,7 +48,8 @@ export const useRelationOperations = (
             type: TOAST_TYPE.SUCCESS,
             message: t("entity.update.success", { entity: entityName }),
           });
-        } catch (_error) {
+        } catch (error) {
+          if (notifyBlockedCompletion(error, t)) return;
           setToast({
             title: t("toast.error"),
             type: TOAST_TYPE.ERROR,

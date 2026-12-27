@@ -195,6 +195,21 @@
       "implements": "Implements",
       "implemented_by": "Implemented By"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "Blocked by {count, plural, one {# work item} other {# work items}} with {state} status",
+        "mixed": "Blocked by {count, plural, one {# unfinished work item} other {# unfinished work items}}"
+      },
+      "completion_refused": {
+        "title": "Work item is blocked",
+        "message": "It can't be completed until the work items blocking it are finished."
+      },
+      "circular": {
+        "title": "Circular blocking",
+        "message": "This relation would make work items block each other in a loop."
+      },
+      "relation_failed": "Relation could not be added. Please try again."
+    },
     "copy_link": "Copy work item link",
     "delete": {
       "label": "Delete work item",

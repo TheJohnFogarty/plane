@@ -136,6 +136,7 @@ export const CommentCard = observer(function CommentCard(props: Props) {
             </div>
             <div className="flex gap-1 self-end">
               <button
+                aria-label="Save comment"
                 type="submit"
                 disabled={isSubmitting}
                 className="group shadow-md rounded-sm border border-success-strong bg-success-primary p-2 duration-300 hover:bg-success-primary"
@@ -143,6 +144,7 @@ export const CommentCard = observer(function CommentCard(props: Props) {
                 <CheckIcon className="h-3 w-3 text-on-color" strokeWidth={2} />
               </button>
               <button
+                aria-label="Cancel editing comment"
                 type="button"
                 className="group shadow-md rounded-sm border border-danger-strong bg-danger-primary p-2 duration-300 hover:bg-danger-primary-hover"
                 onClick={() => setIsEditing(false)}

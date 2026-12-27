@@ -71,9 +71,11 @@ interface Props {
   isEpic?: boolean;
 }
 
+const EMPTY_GROUP_ISSUE_IDS: string[] = [];
+
 export const ListGroup = observer(function ListGroup(props: Props) {
   const {
-    groupIssueIds = [],
+    groupIssueIds = EMPTY_GROUP_ISSUE_IDS,
     group,
     group_by,
     orderBy,
@@ -163,6 +165,8 @@ export const ListGroup = observer(function ListGroup(props: Props) {
         preloadedData = { ...preloadedData, cycle_id: value };
       } else if (groupByKey === "module" && value != "None") {
         preloadedData = { ...preloadedData, module_ids: [value] };
+      } else if (groupByKey === "epic") {
+        if (value != "None") preloadedData = { ...preloadedData, parent_id: value, epic_id: value };
       } else if (groupByKey === "created_by") {
         preloadedData = { ...preloadedData };
       } else {

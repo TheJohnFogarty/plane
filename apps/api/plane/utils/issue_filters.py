@@ -383,6 +383,20 @@ def exclude_epics_q(prefix=""):
     return Q(**{f"{prefix}type__isnull": True}) | Q(**{f"{prefix}type__is_epic": False})
 
 
+def epic_group_q(value, prefix=""):
+    """Work items grouped under one Epic; "None" is everything without an Epic parent."""
+    if str(value) == "None":
+        return (
+            Q(**{f"{prefix}parent__isnull": True})
+            | Q(**{f"{prefix}parent__type__isnull": True})
+            | Q(**{f"{prefix}parent__type__is_epic": False})
+        )
+    epic_ids = filter_valid_uuids([str(value)])
+    if not epic_ids:
+        return Q(**{f"{prefix}pk__in": []})
+    return Q(**{f"{prefix}parent_id": epic_ids[0], f"{prefix}parent__type__is_epic": True})
+
+
 def _truthy(value):
     return value is True or value in ("true", "True", 1, "1")
 
@@ -406,6 +420,9 @@ def hierarchy_filters_q(params, prefix=""):
         q &= sub_issue_root_or_epic_child_q(prefix)
     if "exclude_epics" in params and _truthy(params.get("exclude_epics")):
         q &= exclude_epics_q(prefix)
+    # Sent when loading more rows of a single group while grouped by epic.
+    if params.get("epic"):
+        q &= epic_group_q(params.get("epic"), prefix)
     return q
 
 

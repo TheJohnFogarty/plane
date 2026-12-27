@@ -14,6 +14,7 @@ import { renderFormattedDate } from "@plane/utils";
 // constants
 // hooks
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
+import { useTranslation } from "@plane/i18n";
 
 type InboxIssueAppliedFiltersDateProps = {
   filterKey: TInboxIssueFilterDateKeys;
@@ -23,6 +24,7 @@ type InboxIssueAppliedFiltersDateProps = {
 export const InboxIssueAppliedFiltersDate = observer(function InboxIssueAppliedFiltersDate(
   props: InboxIssueAppliedFiltersDateProps
 ) {
+  const { t } = useTranslation();
   const { filterKey, label } = props;
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
@@ -54,6 +56,7 @@ export const InboxIssueAppliedFiltersDate = observer(function InboxIssueAppliedF
           <div key={value} className="relative flex items-center gap-1 rounded-sm bg-layer-1 p-1 text-11">
             <div className="truncate text-11">{optionDetail?.name}</div>
             <button
+              aria-label={`${t("remove")}: ${optionDetail.name}`}
               type="button"
               className="relative flex h-3 w-3 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden text-tertiary transition-all hover:text-secondary"
               onClick={() => handleInboxIssueFilters(filterKey, handleFilterValue(optionDetail?.value))}
@@ -65,6 +68,7 @@ export const InboxIssueAppliedFiltersDate = observer(function InboxIssueAppliedF
       })}
 
       <button
+        aria-label={t("common.clear_all")}
         type="button"
         className="relative flex h-3 w-3 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden text-tertiary transition-all hover:text-secondary"
         onClick={clearFilter}

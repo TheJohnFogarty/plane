@@ -66,6 +66,9 @@ export const CalendarIssueBlock = observer(
 
     const customActionButton = (
       <button
+        aria-label={issue.name}
+        aria-haspopup="menu"
+        aria-expanded={isMenuActive}
         type="button"
         ref={menuActionRef}
         className={`w-full cursor-pointer rounded-sm p-1 text-placeholder hover:bg-layer-1 ${

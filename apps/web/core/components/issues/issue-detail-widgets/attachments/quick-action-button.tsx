@@ -8,6 +8,7 @@ import React, { useCallback, useState } from "react";
 import { observer } from "mobx-react";
 import type { FileRejection } from "react-dropzone";
 import { useDropzone } from "react-dropzone";
+import { useTranslation } from "@plane/i18n";
 import { PlusIcon } from "@plane/propel/icons";
 // plane imports
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
@@ -29,6 +30,7 @@ type Props = {
 };
 
 export const IssueAttachmentActionButton = observer(function IssueAttachmentActionButton(props: Props) {
+  const { t } = useTranslation();
   const { workspaceSlug, projectId, issueId, customButton, disabled = false, issueServiceType } = props;
   // state
   const [isLoading, setIsLoading] = useState(false);
@@ -87,26 +89,30 @@ export const IssueAttachmentActionButton = observer(function IssueAttachmentActi
     [attachmentOperations, maxFileSize, workspaceSlug, handleFetchPropertyActivities, setLastWidgetAction]
   );
 
-  const { getRootProps, getInputProps } = useDropzone({
+  const { getRootProps, getInputProps, open } = useDropzone({
     onDrop,
     maxSize: maxFileSize,
     multiple: false,
     disabled: isLoading || disabled,
   });
-  const { onClick: onDropzoneClick, ...rootProps } = getRootProps();
+  // Dropzone sets role="presentation", which would hide this button from the accessibility tree.
+  const { role: _dropzoneRole, ...rootProps } = getRootProps();
 
   return (
-    <button
-      {...rootProps}
-      type="button"
-      disabled={disabled}
-      onClick={(e) => {
-        e.stopPropagation();
-        onDropzoneClick?.(e);
-      }}
-    >
+    <>
       <input {...getInputProps()} />
-      {customButton ? customButton : <PlusIcon className="h-4 w-4" />}
-    </button>
+      <button
+        {...rootProps}
+        aria-label={t("attachment.add")}
+        type="button"
+        disabled={disabled || isLoading}
+        onClick={(event) => {
+          event.stopPropagation();
+          open();
+        }}
+      >
+        {customButton ? customButton : <PlusIcon className="h-4 w-4" />}
+      </button>
+    </>
   );
 });

@@ -45,6 +45,7 @@ from plane.db.models import (
     Project,
     ProjectIssueType,
 )
+from plane.utils.issue_blockers import blocked_completion_error
 from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
@@ -178,6 +179,11 @@ class IssueCreateSerializer(BaseSerializer):
             ).exists()
         ):
             raise serializers.ValidationError("State is not valid please pass a valid state_id")
+
+        # A work item cannot be completed while unfinished work items block it
+        blocked_error = blocked_completion_error(self.instance, attrs.get("state"))
+        if blocked_error:
+            raise serializers.ValidationError(blocked_error)
 
         # Check parent issue is from workspace as it can be cross workspace
         if (
@@ -914,6 +920,7 @@ class IssueListDetailSerializer(serializers.Serializer):
             "sequence_id": instance.sequence_id,
             "project_id": instance.project_id,
             "parent_id": instance.parent_id,
+            "epic_id": getattr(instance, "epic_id", None),
             "created_at": instance.created_at,
             "updated_at": instance.updated_at,
             "created_by": instance.created_by_id,

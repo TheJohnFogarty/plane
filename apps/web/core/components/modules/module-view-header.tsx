@@ -108,6 +108,7 @@ export const ModuleViewHeader = observer(function ModuleViewHeader() {
         >
           <SearchIcon className="h-3.5 w-3.5" />
           <input
+            aria-label={t("search")}
             ref={inputRef}
             className="w-full max-w-[234px] border-none bg-transparent text-13 text-primary placeholder:text-placeholder focus:outline-none"
             placeholder="Search"
@@ -117,6 +118,7 @@ export const ModuleViewHeader = observer(function ModuleViewHeader() {
           />
           {showSearch && (
             <button
+              aria-label={t("close")}
               type="button"
               className="grid place-items-center"
               onClick={() => {
@@ -159,6 +161,7 @@ export const ModuleViewHeader = observer(function ModuleViewHeader() {
         {MODULE_VIEW_LAYOUTS.map((layout) => (
           <Tooltip key={layout.key} tooltipContent={t(layout.i18n_title)} isMobile={isMobile}>
             <button
+              aria-label={t(layout.i18n_title)}
               type="button"
               className={cn(
                 "group grid h-5.5 w-7 place-items-center overflow-hidden rounded-sm transition-all hover:bg-layer-transparent-hover",

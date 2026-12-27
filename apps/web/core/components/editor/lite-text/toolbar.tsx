@@ -112,6 +112,8 @@ export function IssueCommentToolbar(props: Props) {
             return (
               <Tooltip key={access.key} tooltipContent={access.label}>
                 <button
+                  aria-label={access.label}
+                  aria-pressed={isAccessActive}
                   type="button"
                   onClick={() => handleAccessChange?.(access.key)}
                   className={cn("grid aspect-square place-items-center rounded-xs p-1 hover:bg-layer-1", {
@@ -153,6 +155,8 @@ export function IssueCommentToolbar(props: Props) {
                     }
                   >
                     <button
+                      aria-label={item.name}
+                      aria-pressed={isItemActive}
                       type="button"
                       onClick={() => executeCommand(item)}
                       className={cn(

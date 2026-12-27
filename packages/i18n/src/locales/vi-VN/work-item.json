@@ -195,6 +195,21 @@
       "implements": "Thực hiện",
       "implemented_by": "Được thực hiện bởi"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "Bị chặn bởi {count, plural, one {# mục công việc} other {# mục công việc}} có trạng thái {state}",
+        "mixed": "Bị chặn bởi {count, plural, one {# mục công việc chưa hoàn tất} other {# mục công việc chưa hoàn tất}}"
+      },
+      "completion_refused": {
+        "title": "Mục công việc đang bị chặn",
+        "message": "Không thể hoàn thành cho đến khi các mục công việc đang chặn nó được hoàn tất."
+      },
+      "circular": {
+        "title": "Chặn vòng tròn",
+        "message": "Mối quan hệ này sẽ khiến các mục công việc chặn lẫn nhau theo vòng lặp."
+      },
+      "relation_failed": "Không thể thêm mối quan hệ. Vui lòng thử lại."
+    },
     "copy_link": "Sao chép liên kết mục công việc",
     "delete": {
       "label": "Xóa mục công việc",

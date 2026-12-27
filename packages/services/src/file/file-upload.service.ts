@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { CancelToken, isCancel } from "axios";
+import axios, { isCancel } from "axios";
 // api service
 import { APIService } from "../api.service";
 
@@ -28,7 +28,9 @@ export class FileUploadService extends APIService {
    * @throws {Error} If the request fails
    */
   async uploadFile(url: string, data: FormData): Promise<void> {
-    this.cancelSource = CancelToken.source();
+    // Axios exposes CancelToken as a runtime property of the default export.
+    // oxlint-disable-next-line import/no-named-as-default-member
+    this.cancelSource = axios.CancelToken.source();
     return this.post(url, data, {
       headers: {
         "Content-Type": "multipart/form-data",

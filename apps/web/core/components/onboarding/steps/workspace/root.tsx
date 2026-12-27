@@ -12,7 +12,8 @@ import { ECreateOrJoinWorkspaceViews, EOnboardingSteps } from "@plane/types";
 // hooks
 import { useUser } from "@/hooks/store/user";
 // local components
-import { WorkspaceCreateStep, WorkspaceJoinInvitesStep } from "./";
+import { WorkspaceCreateStep } from "./create";
+import { WorkspaceJoinInvitesStep } from "./join-invites";
 
 type Props = {
   invitations: IWorkspaceMemberInvitation[];

@@ -6,6 +6,7 @@
 
 import { TOAST_TYPE, setPromiseToast, setToast } from "@plane/propel/toast";
 import type { TIssue } from "@plane/types";
+import { notifyBlockedCompletion } from "./blocked-work-item";
 
 export type TIssueOperations = {
   fetch: (workspaceSlug: string, projectId: string, issueId: string, loader?: boolean) => Promise<void>;
@@ -99,6 +100,7 @@ export function createIssueOperations(args: TCreateIssueOperationsArgs): TIssueO
         afterMutation?.(workspaceSlug, projectId, issueId);
       } catch (error) {
         console.error("Error in updating issue:", error);
+        if (notifyBlockedCompletion(error, t)) return;
         setToast({
           title: t("common.error.label"),
           type: TOAST_TYPE.ERROR,

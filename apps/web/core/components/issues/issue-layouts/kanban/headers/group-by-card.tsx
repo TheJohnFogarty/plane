@@ -28,6 +28,7 @@ import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { CreateUpdateEpicModal } from "@/plane-web/components/epics/epic-modal";
 // Plane-web
 import { WorkFlowGroupTree } from "@/plane-web/components/workflow";
+import { useTranslation } from "@plane/i18n";
 
 interface IHeaderGroupByCard {
   sub_group_by: TIssueGroupByOptions | undefined;
@@ -45,6 +46,7 @@ interface IHeaderGroupByCard {
 }
 
 export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHeaderGroupByCard) {
+  const { t } = useTranslation();
   const {
     group_by,
     sub_group_by,
@@ -185,6 +187,8 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
 
           {sub_group_by === null && (
             <button
+              aria-label={title}
+              aria-expanded={!verticalAlignPosition}
               className="flex h-[20px] w-[20px] flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-sm bg-layer-transparent transition-all hover:bg-layer-transparent-hover"
               onClick={() => handleCollapsedGroups("group_by", column_id)}
             >
@@ -223,6 +227,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
               </CustomMenu>
             ) : (
               <button
+                aria-label={t("create_new_issue")}
                 className="flex h-[20px] w-[20px] flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-sm bg-layer-transparent transition-all hover:bg-layer-transparent-hover"
                 onClick={() => {
                   setIsOpen(true);

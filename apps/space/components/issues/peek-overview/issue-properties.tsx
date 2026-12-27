@@ -66,7 +66,7 @@ export const PeekOverviewIssueProperties = observer(function PeekOverviewIssuePr
             {project_details?.identifier}-{issueDetails.sequence_id}
           </h6>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={handleCopyLink} className="-rotate-45">
+            <button aria-label="Copy work item link" type="button" onClick={handleCopyLink} className="-rotate-45">
               <LinkIcon className="size-3.5 shrink-0" />
             </button>
           </div>

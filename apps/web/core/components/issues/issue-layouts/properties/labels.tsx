@@ -81,6 +81,7 @@ type LabelSummaryProps = {
 };
 
 function LabelSummary({ isMobile, fullWidth, noLabelBorder, disabled, projectLabels, value }: LabelSummaryProps) {
+  const valueMembership = new Set(value ?? []);
   const { t } = useTranslation();
   return (
     <div
@@ -96,7 +97,7 @@ function LabelSummary({ isMobile, fullWidth, noLabelBorder, disabled, projectLab
         position="top"
         tooltipHeading={t("common.labels")}
         tooltipContent={projectLabels
-          ?.filter((l) => value.includes(l?.id))
+          ?.filter((l) => valueMembership.has(l?.id))
           .map((l) => l?.name)
           .join(", ")}
         renderByDefault={false}
@@ -176,6 +177,7 @@ export const IssuePropertyLabels = observer(function IssuePropertyLabels(props: 
     fullWidth = false,
     fullHeight = false,
   } = props;
+  const valueMembership = new Set(value ?? []);
   // store hooks
   const { getProjectLabels } = useLabel();
   const { isMobile } = usePlatformOS();
@@ -189,7 +191,7 @@ export const IssuePropertyLabels = observer(function IssuePropertyLabels(props: 
       {value.length > 0 ? (
         value.length <= maxRender ? (
           projectLabels
-            ?.filter((l) => value.includes(l?.id))
+            ?.filter((l) => valueMembership.has(l?.id))
             .map((label) => (
               <LabelDropdown
                 key={label.id}

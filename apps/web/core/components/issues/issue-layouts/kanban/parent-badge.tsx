@@ -14,12 +14,15 @@ export const KanbanParentBadge = observer(function KanbanParentBadge({ issue }: 
   const storedParent = useIssueById(issue.parent_id);
   // A parent may be excluded from this board's filters or pagination.
   const summary = issue.parent_summary?.id === issue.parent_id ? issue.parent_summary : undefined;
-  const parent = storedParent ?? summary;
-  if (!issue.parent_id || !parent?.name) return null;
+  const name = storedParent?.name ?? summary?.name;
+  // Expanded parent records are lightweight and may omit color. An empty string,
+  // however, is an explicit color removal and must override the server summary.
+  const parentColor = storedParent?.color ?? summary?.color;
+  if (!issue.parent_id || !name) return null;
 
-  const color = /^#[0-9a-f]{6}$/i.test(parent.color ?? "") ? parent.color : undefined;
+  const color = /^#[0-9a-f]{6}$/i.test(parentColor ?? "") ? parentColor : undefined;
   const identifier = summary ? `${summary.project_identifier}-${summary.sequence_id}` : undefined;
-  const title = [identifier, parent.name].filter(Boolean).join(" · ");
+  const title = [identifier, name].filter(Boolean).join(" · ");
 
   return (
     <div className="min-w-0 space-y-1">

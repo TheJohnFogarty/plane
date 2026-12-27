@@ -9,6 +9,7 @@ import { CloseIcon, CycleGroupIcon } from "@plane/propel/icons";
 import type { TCycleGroups } from "@plane/types";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
+import { useTranslation } from "@plane/i18n";
 // ui
 // types
 
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export const AppliedCycleFilters = observer(function AppliedCycleFilters(props: Props) {
+  const { t } = useTranslation();
   const { handleRemove, values, editable } = props;
   // store hooks
   const { getCycleById } = useCycle();
@@ -38,6 +40,7 @@ export const AppliedCycleFilters = observer(function AppliedCycleFilters(props: 
             <span className="truncate normal-case">{cycleDetails.name}</span>
             {editable && (
               <button
+                aria-label={`${t("remove")}: ${cycleDetails.name}`}
                 type="button"
                 className="grid place-items-center text-tertiary hover:text-secondary"
                 onClick={() => handleRemove(cycleId)}

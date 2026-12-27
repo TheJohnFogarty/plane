@@ -90,6 +90,7 @@ from plane.utils.order_queryset import (
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from .base import BaseAPIView
 from plane.utils.host import base_host
+from plane.utils.issue_blockers import BLOCKED_BY, CIRCULAR_BLOCKER_CODE, circular_blocker_ids
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.utils.work_item import WorkItemCreateError, adapt_public_work_item_payload, create_work_item
 from plane.bgtasks.webhook_task import model_activity
@@ -2520,6 +2521,19 @@ class IssueRelationListCreateAPIEndpoint(BaseAPIView):
                 pk__in=issues,
             ).values_list("id", flat=True)
         )
+
+        # Blockers must not form a loop, otherwise none of the work items could ever be completed
+        if actual_relation == BLOCKED_BY:
+            circular = circular_blocker_ids(issue_id, issues, issue_is_blocker=is_reverse)
+            if circular:
+                return Response(
+                    {
+                        "error": "This relation would make work items block each other in a loop.",
+                        "code": CIRCULAR_BLOCKER_CODE,
+                        "issues": circular,
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         IssueRelation.objects.bulk_create(
             [

@@ -195,6 +195,21 @@
       "implements": "Implémente",
       "implemented_by": "Implémenté par"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "Bloqué par {count, plural, one {# élément de travail} many {# éléments de travail} other {# éléments de travail}} au statut {state}",
+        "mixed": "Bloqué par {count, plural, one {# élément de travail non terminé} many {# éléments de travail non terminés} other {# éléments de travail non terminés}}"
+      },
+      "completion_refused": {
+        "title": "Élément de travail bloqué",
+        "message": "Il ne peut pas être terminé tant que les éléments de travail qui le bloquent ne sont pas terminés."
+      },
+      "circular": {
+        "title": "Blocage circulaire",
+        "message": "Cette relation amènerait des éléments de travail à se bloquer mutuellement en boucle."
+      },
+      "relation_failed": "La relation n'a pas pu être ajoutée. Veuillez réessayer."
+    },
     "copy_link": "Copier le lien de l’élément de travail",
     "delete": {
       "label": "Supprimer l’élément de travail",

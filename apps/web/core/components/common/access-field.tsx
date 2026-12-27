@@ -36,6 +36,7 @@ export function AccessField(props: Props) {
         return (
           <Tooltip key={access.key} tooltipContent={label} isMobile={isMobile}>
             <button
+              aria-label={label}
               type="button"
               onClick={() => onChange(access.key)}
               className={cn(

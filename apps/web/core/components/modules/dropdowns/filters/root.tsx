@@ -15,6 +15,7 @@ import { FilterOption } from "@/components/issues/issue-layouts/filters";
 import { FilterLead, FilterMembers, FilterStartDate, FilterStatus, FilterTargetDate } from "@/components/modules";
 // hooks
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   displayFilters: TModuleDisplayFilters;
@@ -26,6 +27,7 @@ type Props = {
 };
 
 export const ModuleFiltersSelection = observer(function ModuleFiltersSelection(props: Props) {
+  const { t } = useTranslation();
   const {
     displayFilters,
     filters,
@@ -45,6 +47,7 @@ export const ModuleFiltersSelection = observer(function ModuleFiltersSelection(p
         <div className="flex items-center gap-1.5 rounded-sm border-[0.5px] border-subtle bg-surface-2 px-1.5 py-1 text-11">
           <SearchIcon className="text-placeholder" width={12} height={12} strokeWidth={2} />
           <input
+            aria-label={t("search")}
             type="text"
             className="w-full bg-surface-2 outline-none placeholder:text-placeholder"
             placeholder="Search"
@@ -53,7 +56,12 @@ export const ModuleFiltersSelection = observer(function ModuleFiltersSelection(p
             autoFocus={!isMobile}
           />
           {filtersSearchQuery !== "" && (
-            <button type="button" className="grid place-items-center" onClick={() => setFiltersSearchQuery("")}>
+            <button
+              aria-label={t("power_k.search_menu.clear_search")}
+              type="button"
+              className="grid place-items-center"
+              onClick={() => setFiltersSearchQuery("")}
+            >
               <CloseIcon className="text-tertiary" height={12} width={12} strokeWidth={2} />
             </button>
           )}

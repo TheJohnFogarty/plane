@@ -5,6 +5,7 @@
  */
 
 import { isEmpty } from "lodash-es";
+import type { IReactionDisposer } from "mobx";
 import { autorun, computed, makeObservable, observable } from "mobx";
 // types
 import type { ICycle, IIssueLabel, IModule, IProject, IState, IUserLite, TIssueServiceType } from "@plane/types";
@@ -52,6 +53,7 @@ import type { IWorkspaceDraftIssues, IWorkspaceDraftIssuesFilter } from "./works
 import { WorkspaceDraftIssues, WorkspaceDraftIssuesFilter } from "./workspace-draft";
 
 export interface IIssueRootStore {
+  dispose: () => void;
   currentUserId: string | undefined;
   workspaceSlug: string | undefined;
   teamspaceId: string | undefined;
@@ -204,6 +206,10 @@ export class IssueRootStore implements IIssueRootStore {
   projectEpicsFilter: IProjectEpicsFilter;
   projectEpics: IProjectEpics;
 
+  private disposeReaction: IReactionDisposer;
+
+  dispose = () => this.disposeReaction();
+
   constructor(rootStore: RootStore, serviceType: TIssueServiceType = EIssueServiceType.ISSUES) {
     makeObservable(this, {
       workspaceSlug: computed,
@@ -228,7 +234,7 @@ export class IssueRootStore implements IIssueRootStore {
     this.serviceType = serviceType;
     this.rootStore = rootStore;
 
-    autorun(() => {
+    this.disposeReaction = autorun(() => {
       if (rootStore?.user?.data?.id) this.currentUserId = rootStore?.user?.data?.id;
       if (!isEmpty(rootStore?.state?.stateMap)) this.stateMap = rootStore?.state?.stateMap;
       if (!isEmpty(rootStore?.state?.projectStates)) this.stateDetails = rootStore?.state?.projectStates;

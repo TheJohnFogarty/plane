@@ -35,7 +35,7 @@ export function CustomImageNodeView(props: CustomImageNodeViewProps) {
   const [editorContainer, setEditorContainer] = useState<HTMLDivElement | null>(null);
   const imageComponentRef = useRef<HTMLDivElement>(null);
   const hasRetriedOnMount = useRef(false);
-  const isDuplicatingRef = useRef(false);
+  const duplicationRef = useRef<{ src: string; result: Promise<string> } | null>(null);
 
   useEffect(() => {
     const closestEditorContainer = imageComponentRef.current?.closest(".editor-container");
@@ -48,9 +48,11 @@ export function CustomImageNodeView(props: CustomImageNodeViewProps) {
   if ((resolvedSrc || imgNodeSrc) && imageFromFileSystem) {
     setImageFromFileSystem(undefined);
   }
-  if (status === ECustomImageStatus.UPLOADED) {
-    hasRetriedOnMount.current = false;
-  }
+  useEffect(() => {
+    if (status === ECustomImageStatus.UPLOADED) {
+      hasRetriedOnMount.current = false;
+    }
+  }, [status]);
 
   useEffect(() => {
     if (!imgNodeSrc) {
@@ -63,36 +65,47 @@ export function CustomImageNodeView(props: CustomImageNodeViewProps) {
     setResolvedDownloadSrc(undefined);
     setFailedToLoadImage(false);
 
+    let cancelled = false;
     const getImageSource = async () => {
       try {
         const url = await extension.options.getImageSource?.(imgNodeSrc);
+        if (cancelled) return;
         setResolvedSrc(url);
         const downloadUrl = await extension.options.getImageDownloadSource?.(imgNodeSrc);
+        if (cancelled) return;
         setResolvedDownloadSrc(downloadUrl);
       } catch (error) {
+        if (cancelled) return;
         console.error("Error fetching image source:", error);
         setFailedToLoadImage(true);
       }
     };
     void getImageSource();
+    return () => {
+      cancelled = true;
+    };
   }, [imgNodeSrc, extension.options]);
 
   useEffect(() => {
+    let cancelled = false;
     const handleDuplication = async () => {
-      if (status !== ECustomImageStatus.DUPLICATING || !extension.options.duplicateImage || !imgNodeSrc) {
+      const duplicateImage = extension.options.duplicateImage;
+      if (status !== ECustomImageStatus.DUPLICATING || !duplicateImage || !imgNodeSrc) {
         return;
       }
 
-      // Prevent duplicate calls - check if already duplicating this asset
-      if (isDuplicatingRef.current) {
-        return;
-      }
-
-      isDuplicatingRef.current = true;
+      // Reuse in-flight work across effect replays without allowing stale
+      // subscribers to update a node whose source or status has changed.
+      const operation =
+        duplicationRef.current?.src === imgNodeSrc
+          ? duplicationRef.current
+          : { src: imgNodeSrc, result: Promise.resolve().then(() => duplicateImage(imgNodeSrc)) };
+      duplicationRef.current = operation;
       try {
         hasRetriedOnMount.current = true;
 
-        const newAssetId = await extension.options.duplicateImage(imgNodeSrc);
+        const newAssetId = await operation.result;
+        if (cancelled) return;
 
         if (!newAssetId) {
           throw new Error("Duplication returned invalid asset ID");
@@ -101,15 +114,19 @@ export function CustomImageNodeView(props: CustomImageNodeViewProps) {
         setFailedToLoadImage(false);
         updateAttributes({ src: newAssetId, status: ECustomImageStatus.UPLOADED });
       } catch (error: unknown) {
+        if (cancelled) return;
         console.error("Failed to duplicate image:", error);
         // Update status to failed
         updateAttributes({ status: ECustomImageStatus.DUPLICATION_FAILED });
       } finally {
-        isDuplicatingRef.current = false;
+        if (!cancelled && duplicationRef.current === operation) duplicationRef.current = null;
       }
     };
 
     void handleDuplication();
+    return () => {
+      cancelled = true;
+    };
   }, [status, imgNodeSrc, extension.options, updateAttributes]);
 
   useEffect(() => {

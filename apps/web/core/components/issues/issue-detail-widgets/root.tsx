@@ -9,6 +9,7 @@ import React from "react";
 import type { TIssueServiceType, TWorkItemWidgets } from "@plane/types";
 // local imports
 import { IssueDetailWidgetActionButtons } from "./action-buttons";
+import { IssueBlockedBanner } from "./blocked-banner";
 import { IssueDetailWidgetCollapsibles } from "./issue-detail-widget-collapsibles";
 import { IssueDetailWidgetModals } from "./issue-detail-widget-modals";
 
@@ -36,6 +37,9 @@ export function IssueDetailWidgets(props: Props) {
   return (
     <>
       <div className="flex flex-col space-y-4">
+        {!hideWidgets?.includes("relations") && (
+          <IssueBlockedBanner issueId={issueId} issueServiceType={issueServiceType} />
+        )}
         <IssueDetailWidgetActionButtons
           workspaceSlug={workspaceSlug}
           projectId={projectId}

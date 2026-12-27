@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 import { EIconSize } from "@plane/constants";
 import { CloseIcon, StateGroupIcon } from "@plane/propel/icons";
 import type { IState } from "@plane/types";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   handleRemove: (val: string) => void;
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export const AppliedStateFilters = observer(function AppliedStateFilters(props: Props) {
+  const { t } = useTranslation();
   const { handleRemove, states, values, editable } = props;
 
   return (
@@ -39,6 +41,7 @@ export const AppliedStateFilters = observer(function AppliedStateFilters(props: 
             {stateDetails.name}
             {editable && (
               <button
+                aria-label={`${t("remove")}: ${stateDetails.name}`}
                 type="button"
                 className="grid place-items-center text-tertiary hover:text-secondary"
                 onClick={() => handleRemove(stateId)}

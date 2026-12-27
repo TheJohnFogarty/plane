@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useEffect, useRef, useState } from "react";
 import { addDays } from "date-fns";
 import { observer } from "mobx-react";
@@ -24,6 +25,7 @@ type Props = {
 };
 
 export const ChartAddBlock = observer(function ChartAddBlock(props: Props) {
+  const { t } = useTranslation();
   const { block, blockUpdateHandler } = props;
   // states
   const [isButtonVisible, setIsButtonVisible] = useState(false);
@@ -90,6 +92,7 @@ export const ChartAddBlock = observer(function ChartAddBlock(props: Props) {
       {isButtonVisible && (
         <Tooltip tooltipContent={buttonStartDate && renderFormattedDate(buttonStartDate)} isMobile={isMobile}>
           <button
+            aria-label={t("common.add")}
             type="button"
             className="absolute top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-sm border border-strong bg-layer-1 p-1.5 text-secondary hover:text-primary"
             style={{

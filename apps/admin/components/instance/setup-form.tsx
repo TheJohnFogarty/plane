@@ -87,11 +87,17 @@ export function InstanceSetupForm() {
 
   useEffect(() => {
     if (csrfToken !== undefined) return;
-    const loadCsrfToken = async () => {
-      const data = await authService.requestCSRFToken();
-      if (data?.csrf_token) setCsrfToken(data.csrf_token);
-    };
-    void loadCsrfToken();
+    const controller = new AbortController();
+    void authService
+      .requestCSRFToken()
+      .then((data) => {
+        if (!controller.signal.aborted && data?.csrf_token) setCsrfToken(data.csrf_token);
+        return undefined;
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error("Failed to request CSRF token", error);
+      });
+    return () => controller.abort();
   }, [csrfToken]);
 
   useEffect(() => {
@@ -179,7 +185,7 @@ export function InstanceSetupForm() {
             onSubmit={() => setIsSubmitting(true)}
             onError={() => setIsSubmitting(false)}
           >
-            <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
+            <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken ?? ""} />
             <input type="hidden" name="is_telemetry_enabled" value={formData.is_telemetry_enabled ? "True" : "False"} />
 
             <div className="flex flex-col items-center gap-4 sm:flex-row">
@@ -294,6 +300,7 @@ export function InstanceSetupForm() {
                 />
                 {showPassword.password ? (
                   <button
+                    aria-label="Hide password"
                     type="button"
                     tabIndex={-1}
                     className="absolute top-3.5 right-3 flex items-center justify-center text-placeholder"
@@ -303,6 +310,7 @@ export function InstanceSetupForm() {
                   </button>
                 ) : (
                   <button
+                    aria-label="Show password"
                     type="button"
                     tabIndex={-1}
                     className="absolute top-3.5 right-3 flex items-center justify-center text-placeholder"
@@ -338,6 +346,7 @@ export function InstanceSetupForm() {
                 />
                 {showPassword.retypePassword ? (
                   <button
+                    aria-label="Hide confirmation password"
                     type="button"
                     tabIndex={-1}
                     className="absolute top-3.5 right-3 flex items-center justify-center text-placeholder"
@@ -347,6 +356,7 @@ export function InstanceSetupForm() {
                   </button>
                 ) : (
                   <button
+                    aria-label="Show confirmation password"
                     type="button"
                     tabIndex={-1}
                     className="absolute top-3.5 right-3 flex items-center justify-center text-placeholder"

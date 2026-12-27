@@ -19,12 +19,14 @@ import type { ICycleIssuesFilter } from "@/store/issue/cycle";
 import type { IModuleIssuesFilter } from "@/store/issue/module";
 import type { IProjectIssuesFilter } from "@/store/issue/project";
 import type { IProjectViewIssuesFilter } from "@/store/issue/project-views";
+import { useTranslation } from "@plane/i18n";
 // helpers
 
 interface Props {
   issuesFilterStore: IProjectIssuesFilter | IModuleIssuesFilter | ICycleIssuesFilter | IProjectViewIssuesFilter;
 }
 export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(props: Props) {
+  const { t } = useTranslation();
   const { issuesFilterStore } = props;
 
   const issueCalendarView = useCalendarView();
@@ -111,6 +113,7 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
           >
             <div className="flex items-center justify-between gap-2 pb-3">
               <button
+                aria-label={`${t("prev")}: ${activeMonthDate.getFullYear() - 1}`}
                 type="button"
                 className="grid place-items-center"
                 onClick={() => {
@@ -122,6 +125,7 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
               </button>
               <span className="text-11">{activeMonthDate.getFullYear()}</span>
               <button
+                aria-label={`${t("next")}: ${activeMonthDate.getFullYear() + 1}`}
                 type="button"
                 className="grid place-items-center"
                 onClick={() => {

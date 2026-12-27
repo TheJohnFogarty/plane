@@ -70,6 +70,7 @@ export function ViewAppliedFiltersList(props: Props) {
             )}
             {isEditingAllowed && (
               <button
+                aria-label={`${t("remove")}: ${filterKey}`}
                 type="button"
                 className="grid place-items-center text-tertiary hover:text-secondary"
                 onClick={() => handleRemoveFilter(filterKey, null)}

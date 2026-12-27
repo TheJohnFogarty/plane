@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 type ScriptProps = {
   src?: string;
@@ -19,21 +19,28 @@ type ScriptProps = {
 
 // Minimal shim for next/script that creates a script tag
 function Script({ src, id, strategy: _strategy, onLoad, onError, children, ...rest }: ScriptProps) {
+  const callbacks = useRef({ onLoad, onError });
+  useLayoutEffect(() => {
+    callbacks.current = { onLoad, onError };
+  }, [onLoad, onError]);
+  const attributes = JSON.stringify(Object.entries(rest).map(([key, value]) => [key, String(value)]));
+
   useEffect(() => {
+    const scriptAttributes: [string, string][] = JSON.parse(attributes);
     if (src) {
       const script = document.createElement("script");
       if (id) script.id = id;
       script.src = src;
-      if (onLoad) script.addEventListener("load", onLoad);
-      if (onError) script.addEventListener("error", onError);
-      Object.keys(rest).forEach((key) => {
-        script.setAttribute(key, rest[key]);
-      });
+      const handleLoad = () => callbacks.current.onLoad?.();
+      const handleError = () => callbacks.current.onError?.();
+      script.addEventListener("load", handleLoad);
+      script.addEventListener("error", handleError);
+      scriptAttributes.forEach(([key, value]) => script.setAttribute(key, value));
       document.body.appendChild(script);
 
       return () => {
-        if (onLoad) script.removeEventListener("load", onLoad);
-        if (onError) script.removeEventListener("error", onError);
+        script.removeEventListener("load", handleLoad);
+        script.removeEventListener("error", handleError);
         if (script.parentNode) {
           document.body.removeChild(script);
         }
@@ -42,9 +49,7 @@ function Script({ src, id, strategy: _strategy, onLoad, onError, children, ...re
       const script = document.createElement("script");
       if (id) script.id = id;
       script.textContent = children;
-      Object.keys(rest).forEach((key) => {
-        script.setAttribute(key, rest[key]);
-      });
+      scriptAttributes.forEach(([key, value]) => script.setAttribute(key, value));
       document.body.appendChild(script);
 
       return () => {
@@ -53,7 +58,7 @@ function Script({ src, id, strategy: _strategy, onLoad, onError, children, ...re
         }
       };
     }
-  }, [src, id, children, onLoad, onError, rest]);
+  }, [src, id, children, attributes]);
 
   return null;
 }

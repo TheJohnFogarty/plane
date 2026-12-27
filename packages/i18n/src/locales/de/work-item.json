@@ -195,6 +195,21 @@
       "implements": "Implementiert",
       "implemented_by": "Implementiert von"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "Blockiert durch {count, plural, one {# Arbeitselement} other {# Arbeitselemente}} mit Status {state}",
+        "mixed": "Blockiert durch {count, plural, one {# nicht abgeschlossenes Arbeitselement} other {# nicht abgeschlossene Arbeitselemente}}"
+      },
+      "completion_refused": {
+        "title": "Arbeitselement ist blockiert",
+        "message": "Es kann erst abgeschlossen werden, wenn die blockierenden Arbeitselemente erledigt sind."
+      },
+      "circular": {
+        "title": "Zirkuläre Blockierung",
+        "message": "Durch diese Beziehung würden sich Arbeitselemente gegenseitig im Kreis blockieren."
+      },
+      "relation_failed": "Die Beziehung konnte nicht hinzugefügt werden. Bitte erneut versuchen."
+    },
     "copy_link": "Link zum Arbeitselement kopieren",
     "delete": {
       "label": "Arbeitselement löschen",

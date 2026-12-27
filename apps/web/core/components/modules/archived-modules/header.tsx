@@ -23,8 +23,10 @@ import { ModuleFiltersSelection, ModuleOrderByDropdown } from "@/components/modu
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useModuleFilter } from "@/hooks/store/use-module-filter";
+import { useTranslation } from "@plane/i18n";
 
 export const ArchivedModulesHeader = observer(function ArchivedModulesHeader() {
+  const { t } = useTranslation();
   // router
   const { projectId } = useParams();
   // refs
@@ -81,6 +83,7 @@ export const ArchivedModulesHeader = observer(function ArchivedModulesHeader() {
       <div className="flex h-full items-center gap-3 self-end px-8">
         {!isSearchOpen && (
           <button
+            aria-label={t("search")}
             type="button"
             className="-mr-5 grid place-items-center rounded-sm p-2 text-placeholder hover:bg-layer-1"
             onClick={() => {
@@ -101,6 +104,7 @@ export const ArchivedModulesHeader = observer(function ArchivedModulesHeader() {
         >
           <SearchIcon className="h-3.5 w-3.5" />
           <input
+            aria-label={t("search")}
             ref={inputRef}
             className="w-full max-w-[234px] border-none bg-transparent text-13 text-primary placeholder:text-placeholder focus:outline-none"
             placeholder="Search"
@@ -110,6 +114,7 @@ export const ArchivedModulesHeader = observer(function ArchivedModulesHeader() {
           />
           {isSearchOpen && (
             <button
+              aria-label={t("close")}
               type="button"
               className="grid place-items-center"
               onClick={() => {

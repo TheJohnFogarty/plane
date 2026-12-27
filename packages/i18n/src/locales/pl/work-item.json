@@ -195,6 +195,21 @@
       "implements": "Implementuje",
       "implemented_by": "Implementowane przez"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "Zablokowany przez {count, plural, one {# element pracy} few {# elementy pracy} many {# elementów pracy} other {# elementu pracy}} ze statusem {state}",
+        "mixed": "Zablokowany przez {count, plural, one {# nieukończony element pracy} few {# nieukończone elementy pracy} many {# nieukończonych elementów pracy} other {# nieukończonego elementu pracy}}"
+      },
+      "completion_refused": {
+        "title": "Element pracy jest zablokowany",
+        "message": "Nie można go ukończyć, dopóki blokujące go elementy pracy nie zostaną zakończone."
+      },
+      "circular": {
+        "title": "Blokada cykliczna",
+        "message": "Ta relacja sprawiłaby, że elementy pracy blokowałyby się nawzajem w pętli."
+      },
+      "relation_failed": "Nie udało się dodać relacji. Proszę spróbować ponownie."
+    },
     "copy_link": "Kopiuj link do elementu pracy",
     "delete": {
       "label": "Usuń element pracy",

@@ -203,6 +203,17 @@ const getChartUpdates = (
  * @param distributionObject
  * @param distributionUpdates
  */
+// Preserve Array.find semantics when legacy data contains duplicate IDs.
+const indexFirstBy = <T, K>(items: T[] | undefined, getKey: (item: T) => K): Map<K, T> => {
+  const index = new Map<K, T>();
+  if (!Array.isArray(items)) return index;
+  for (const item of items) {
+    const key = getKey(item);
+    if (!index.has(key)) index.set(key, item);
+  }
+  return index;
+};
+
 export const updateDistribution = (distributionObject: ICycle | IModule, distributionUpdates: DistributionUpdates) => {
   const { pathUpdates, assigneeUpdates, labelUpdates } = distributionUpdates;
 
@@ -213,15 +224,18 @@ export const updateDistribution = (distributionObject: ICycle | IModule, distrib
     if (currentValue !== undefined) set(distributionObject, path, (currentValue ?? 0) + value);
   }
 
+  const issuesAssignees = indexFirstBy(distributionObject.distribution?.assignees, (item) => item.assignee_id);
+  const pointsAssignees = indexFirstBy(distributionObject.estimate_distribution?.assignees, (item) => item.assignee_id);
+  const issuesLabels = indexFirstBy(distributionObject.distribution?.labels, (item) => item.label_id);
+  const pointsLabels = indexFirstBy(distributionObject.estimate_distribution?.labels, (item) => item.label_id);
+
   // for assignee update iterate through the assignee update and apply at the respective position
   for (const assigneeUpdate of assigneeUpdates) {
     const { id } = assigneeUpdate;
 
     // find and update the assignee issue counts
     if (Array.isArray(distributionObject.distribution?.assignees)) {
-      const issuesAssignee = distributionObject.distribution?.assignees?.find(
-        (assignee) => assignee.assignee_id === id
-      );
+      const issuesAssignee = issuesAssignees.get(id);
       if (issuesAssignee) {
         issuesAssignee.completed_issues += assigneeUpdate.completed_issues ?? 0;
         issuesAssignee.pending_issues += assigneeUpdate.pending_issues ?? 0;
@@ -231,9 +245,7 @@ export const updateDistribution = (distributionObject: ICycle | IModule, distrib
 
     // find and update the assignee points
     if (Array.isArray(distributionObject.estimate_distribution?.assignees)) {
-      const pointsAssignee = distributionObject.estimate_distribution?.assignees?.find(
-        (assignee) => assignee.assignee_id === id
-      );
+      const pointsAssignee = pointsAssignees.get(id);
       if (pointsAssignee) {
         pointsAssignee.completed_estimates += assigneeUpdate.completed_estimates ?? 0;
         pointsAssignee.pending_estimates += assigneeUpdate.pending_estimates ?? 0;
@@ -247,7 +259,7 @@ export const updateDistribution = (distributionObject: ICycle | IModule, distrib
 
     // find and update the label issue counts
     if (Array.isArray(distributionObject.distribution?.labels)) {
-      const issuesLabel = distributionObject.distribution?.labels?.find((label) => label.label_id === id);
+      const issuesLabel = issuesLabels.get(id);
       if (issuesLabel) {
         issuesLabel.completed_issues += labelUpdate.completed_issues ?? 0;
         issuesLabel.pending_issues += labelUpdate.pending_issues ?? 0;
@@ -257,7 +269,7 @@ export const updateDistribution = (distributionObject: ICycle | IModule, distrib
 
     // find and update the label points
     if (Array.isArray(distributionObject.estimate_distribution?.labels)) {
-      const pointsLabel = distributionObject.estimate_distribution?.labels?.find((label) => label.label_id === id);
+      const pointsLabel = pointsLabels.get(id);
       if (pointsLabel) {
         pointsLabel.completed_estimates += labelUpdate.completed_estimates ?? 0;
         pointsLabel.pending_estimates += labelUpdate.pending_estimates ?? 0;

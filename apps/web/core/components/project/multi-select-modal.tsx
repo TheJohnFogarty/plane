@@ -37,6 +37,7 @@ export const ProjectMultiSelectModal = observer(function ProjectMultiSelectModal
   // states
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
+  const selectedProjectIdsMembership = new Set(selectedProjectIds ?? []);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // refs
   const moveButtonRef = useRef<HTMLButtonElement>(null);
@@ -73,8 +74,11 @@ export const ProjectMultiSelectModal = observer(function ProjectMultiSelectModal
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
-    await onSubmit(selectedProjectIds);
-    setIsSubmitting(false);
+    try {
+      await onSubmit(selectedProjectIds);
+    } finally {
+      setIsSubmitting(false);
+    }
     handleClose();
   };
 
@@ -144,7 +148,7 @@ export const ProjectMultiSelectModal = observer(function ProjectMultiSelectModal
               {filteredProjectIds.map((projectId) => {
                 const projectDetails = projectDetailsMap.get(projectId);
                 if (!projectDetails) return null;
-                const isProjectSelected = selectedProjectIds.includes(projectDetails.id);
+                const isProjectSelected = selectedProjectIdsMembership.has(projectDetails.id);
                 return (
                   <Combobox.Option
                     key={projectDetails.id}

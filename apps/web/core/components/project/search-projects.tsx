@@ -71,6 +71,7 @@ export const ProjectSearch = observer(function ProjectSearch() {
         />
         {isSearchOpen && (
           <button
+            aria-label={t("close")}
             type="button"
             className="grid place-items-center"
             onClick={() => {

@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useTheme } from "next-themes";
 import useSWR from "swr";
@@ -108,7 +108,9 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
   });
 
   // Update ref with latest authentication modes
-  authenticationModesRef.current = authenticationModes;
+  useLayoutEffect(() => {
+    authenticationModesRef.current = authenticationModes;
+  }, [authenticationModes]);
 
   return (
     <PageWrapper

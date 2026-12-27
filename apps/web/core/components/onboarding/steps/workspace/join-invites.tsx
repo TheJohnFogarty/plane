@@ -33,6 +33,7 @@ export function WorkspaceJoinInvitesStep(props: Props) {
   // states
   const [isJoiningWorkspaces, setIsJoiningWorkspaces] = useState(false);
   const [invitationsRespond, setInvitationsRespond] = useState<string[]>([]);
+  const invitationsRespondMembership = new Set(invitationsRespond ?? []);
   // store hooks
   const { fetchWorkspaces } = useWorkspace();
   const { fetchCurrentUserSettings } = useUserSettings();
@@ -72,7 +73,7 @@ export function WorkspaceJoinInvitesStep(props: Props) {
         {invitations &&
           invitations.length > 0 &&
           invitations.map((invitation) => {
-            const isSelected = invitationsRespond.includes(invitation.id);
+            const isSelected = invitationsRespondMembership.has(invitation.id);
             const invitedWorkspace = invitation.workspace;
             return (
               <button

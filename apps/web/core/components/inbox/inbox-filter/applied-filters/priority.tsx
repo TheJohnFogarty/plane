@@ -41,6 +41,7 @@ export const InboxIssueAppliedFiltersPriority = observer(function InboxIssueAppl
             </div>
             <div className="truncate text-11">{optionDetail?.title}</div>
             <button
+              aria-label={`${t("remove")}: ${optionDetail.title}`}
               type="button"
               className="relative flex h-3 w-3 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden text-tertiary transition-all hover:text-secondary"
               onClick={() => handleInboxIssueFilters("priority", handleFilterValue(optionDetail?.key))}
@@ -52,6 +53,7 @@ export const InboxIssueAppliedFiltersPriority = observer(function InboxIssueAppl
       })}
 
       <button
+        aria-label={t("common.clear_all")}
         type="button"
         className="relative flex h-3 w-3 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden text-tertiary transition-all hover:text-secondary"
         onClick={clearFilter}

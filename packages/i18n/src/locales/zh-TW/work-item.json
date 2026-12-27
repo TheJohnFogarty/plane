@@ -195,6 +195,21 @@
       "implements": "實現",
       "implemented_by": "實現者"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "被 {count, plural, one {#} other {#}} 個狀態為 {state} 的工作事項阻礙",
+        "mixed": "被 {count, plural, one {#} other {#}} 個未完成的工作事項阻礙"
+      },
+      "completion_refused": {
+        "title": "工作事項已被阻礙",
+        "message": "在阻礙它的工作事項完成之前，無法將其完成。"
+      },
+      "circular": {
+        "title": "循環阻礙",
+        "message": "此關聯會導致工作事項互相循環阻礙。"
+      },
+      "relation_failed": "無法新增關聯，請重試。"
+    },
     "copy_link": "複製工作事項連結",
     "delete": {
       "label": "刪除工作事項",

@@ -10,7 +10,9 @@ import { LabelPropertyIcon } from "@plane/propel/icons";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useLabel } from "@/hooks/store/use-label";
 // components
-import { IssueActivityBlockComponent, IssueLink, LabelActivityChip } from "./";
+import { IssueActivityBlockComponent } from "./helpers/activity-block";
+import { IssueLink } from "./helpers/issue-link";
+import { LabelActivityChip } from "./label-activity-chip";
 
 type TIssueLabelActivity = { activityId: string; showIssue?: boolean; ends: "top" | "bottom" | undefined };
 

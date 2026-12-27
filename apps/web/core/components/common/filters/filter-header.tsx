@@ -17,6 +17,7 @@ export function FilterHeader({ title, isPreviewEnabled, handleIsPreviewEnabled }
     <div className="sticky top-0 flex items-center justify-between gap-2 bg-surface-1">
       <div className="flex-grow truncate text-caption-sm-medium text-placeholder">{title}</div>
       <button
+        aria-label={title}
         type="button"
         className="grid h-5 w-5 flex-shrink-0 place-items-center rounded-sm hover:bg-layer-transparent-hover"
         onClick={handleIsPreviewEnabled}

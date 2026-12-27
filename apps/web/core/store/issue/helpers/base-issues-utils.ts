@@ -150,16 +150,18 @@ export const getDifference = (
 ): { [EIssueGroupedAction.ADD]: string[]; [EIssueGroupedAction.DELETE]: string[] } => {
   const ADD = [];
   const DELETE = [];
+  const previousValues = new Set(previous);
+  const currentValues = new Set(current);
 
   // For all the current issues values that are not in the previous array, Add them to the ADD array
   for (const currentValue of current) {
-    if (previous.includes(currentValue)) continue;
+    if (previousValues.has(currentValue)) continue;
     ADD.push(currentValue);
   }
 
   // For all the previous issues values that are not in the current array, Add them to the ADD array
   for (const previousValue of previous) {
-    if (current.includes(previousValue)) continue;
+    if (currentValues.has(previousValue)) continue;
     DELETE.push(previousValue);
   }
 

@@ -32,6 +32,7 @@ export const EIssueGroupByToServerOptions = {
   assignees: "assignees__id",
   cycle: "cycle_id",
   module: "issue_module__module_id",
+  epic: "epic_id",
   target_date: "target_date",
   project: "project_id",
   created_by: "created_by",
@@ -49,6 +50,7 @@ export enum EIssueGroupBYServerToProperty {
   "assignees__id" = "assignee_ids",
   "cycle_id" = "cycle_id",
   "issue_module__module_id" = "module_ids",
+  "epic_id" = "epic_id",
   "target_date" = "target_date",
   "project_id" = "project_id",
   "created_by" = "created_by",
@@ -99,6 +101,7 @@ export const DRAG_ALLOWED_GROUPS: TIssueGroupByOptions[] = [
   "labels",
   "module",
   "cycle",
+  "epic",
 ];
 
 export type TCreateModalStoreTypes =
@@ -123,6 +126,7 @@ export const ISSUE_GROUP_BY_OPTIONS: {
   { key: "project", titleTranslationKey: "common.project" }, // required this on my issues
   { key: "cycle", titleTranslationKey: "common.cycle" }, // required this on my issues
   { key: "module", titleTranslationKey: "common.module" }, // required this on my issues
+  { key: "epic", titleTranslationKey: "common.epic" },
   { key: "labels", titleTranslationKey: "common.labels" },
   { key: "assignees", titleTranslationKey: "common.assignees" },
   { key: "created_by", titleTranslationKey: "common.created_by" },

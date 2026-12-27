@@ -16,6 +16,7 @@ import { Input } from "@plane/ui";
 // ui
 // types
 import type { TLabelOperations } from "./root";
+import { useTranslation } from "@plane/i18n";
 
 type ILabelCreate = {
   workspaceSlug: string;
@@ -32,6 +33,7 @@ const defaultValues: Partial<IIssueLabel> = {
 };
 
 export function LabelCreate(props: ILabelCreate) {
+  const { t } = useTranslation();
   const { workspaceSlug, projectId, issueId, values, labelOperations, disabled = false } = props;
   // state
   const [isCreateToggle, setIsCreateToggle] = useState(false);
@@ -146,6 +148,7 @@ export function LabelCreate(props: ILabelCreate) {
             )}
           />
           <button
+            aria-label={t("close")}
             type="button"
             className="grid place-items-center rounded-sm bg-danger-primary p-1"
             onClick={() => setIsCreateToggle(false)}
@@ -154,6 +157,7 @@ export function LabelCreate(props: ILabelCreate) {
             <CloseIcon className="h-3.5 w-3.5 text-on-color" />
           </button>
           <button
+            aria-label={t("common.add_label")}
             type="submit"
             className="grid place-items-center rounded-sm bg-success-primary p-1"
             disabled={isSubmitting}

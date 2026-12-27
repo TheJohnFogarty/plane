@@ -65,6 +65,7 @@ export function ColorPalette(props: TProps) {
       <div className="flex flex-wrap gap-2">
         {STICKY_COLORS_LIST.map((color) => (
           <button
+            aria-label={color.label}
             key={color.key}
             type="button"
             onClick={() => {

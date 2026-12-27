@@ -236,6 +236,7 @@ export function EditorAIMenu(props: Props) {
                       </button>
                       <Tooltip tooltipContent="Add to next line">
                         <button
+                          aria-label={"Add to next line"}
                           type="button"
                           className="grid size-6 flex-shrink-0 place-items-center rounded-sm outline-none hover:bg-layer-1"
                           onClick={() => handleInsertText(true)}
@@ -245,6 +246,7 @@ export function EditorAIMenu(props: Props) {
                       </Tooltip>
                       <Tooltip tooltipContent="Re-generate response">
                         <button
+                          aria-label={"Re-generate response"}
                           type="button"
                           className="grid size-6 flex-shrink-0 place-items-center rounded-sm outline-none hover:bg-layer-1"
                           onClick={(e) => {

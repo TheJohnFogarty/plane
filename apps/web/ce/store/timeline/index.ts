@@ -13,6 +13,7 @@ import { BaseTimeLineStore } from "./base-timeline.store";
 import type { IBaseTimelineStore } from "./base-timeline.store";
 
 export interface ITimelineStore {
+  dispose: () => void;
   issuesTimeLineStore: IIssuesTimeLineStore;
   modulesTimeLineStore: IModulesTimeLineStore;
   projectTimeLineStore: IBaseTimelineStore;
@@ -24,6 +25,11 @@ export class TimeLineStore implements ITimelineStore {
   modulesTimeLineStore: IModulesTimeLineStore;
   projectTimeLineStore: IBaseTimelineStore;
   groupedTimeLineStore: IBaseTimelineStore;
+
+  dispose = () => {
+    this.issuesTimeLineStore.dispose();
+    this.modulesTimeLineStore.dispose();
+  };
 
   constructor(rootStore: RootStore) {
     this.issuesTimeLineStore = new IssuesTimeLineStore(rootStore);

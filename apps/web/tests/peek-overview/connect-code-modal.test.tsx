@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { observer } from "mobx-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +10,11 @@ import usePeekOverviewOutsideClickDetector from "@/hooks/use-peek-overview-outsi
 import { connectCodeModalStore } from "@/plane-web/store/connect-code-modal.store";
 
 const ISSUE_ID = "a7f48f6d-5567-4ec7-b76f-bbed20c600bf";
+
+async function findBranchPickerButton(label: string) {
+  const field = await screen.findByLabelText(label);
+  return within(field).getByRole("button");
+}
 
 const REPOSITORY = {
   id: "repository-record-id",
@@ -166,12 +171,49 @@ describe("Connect Code create branch base selector", () => {
 
     expect(screen.getAllByText("Default").length).toBeGreaterThan(0);
 
-    const baseBranchSelect = await screen.findByLabelText("Base branch");
-    expect(baseBranchSelect.tagName).toBe("SELECT");
-    expect(screen.getByRole("option", { name: "main" })).toBeTruthy();
-    expect(screen.getByRole("option", { name: "develop" })).toBeTruthy();
+    const baseBranchSelect = await findBranchPickerButton("Base branch");
+    expect(baseBranchSelect.tagName).toBe("BUTTON");
+    expect(baseBranchSelect.textContent).toContain("main");
     expect(screen.queryByPlaceholderText("main")).toBeNull();
-    expect((baseBranchSelect as HTMLSelectElement).value).toBe("main");
+    expect(screen.queryByPlaceholderText("Search branches")).toBeNull();
+  });
+
+  it("filters loaded branches from the search field", async () => {
+    const user = userEvent.setup();
+    const issueId = "f2c93e1c-0012-5df2-ac14-aa3c75fb55e5";
+    render(
+      <ConnectCodeModal
+        isOpen
+        onClose={() => undefined}
+        mode="create_branch"
+        onModeChange={() => undefined}
+        workspaceSlug="workspace"
+        projectId="project-id"
+        issueId={issueId}
+        repositories={[
+          {
+            id: "repository-record-id",
+            name: "plane",
+            owner: "makeplane",
+            repository_id: 123,
+            url: "https://github.com/makeplane/plane",
+            project: "project-id",
+          },
+        ]}
+        isRepositoriesLoading={false}
+        defaultBranchName="CODEO-1-feature"
+      />
+    );
+
+    await user.click(await findBranchPickerButton("Base branch"));
+    const search = await screen.findByPlaceholderText("Search branches");
+    await user.type(search, "login");
+
+    expect(screen.getByRole("option", { name: "feature/login" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "main" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "develop" })).toBeNull();
+    expect(githubMocks.listRepositoryBranches).toHaveBeenCalledWith("workspace", "project-id", issueId, "123");
+    expect(githubMocks.listRepositoryBranches.mock.calls.every(([, , , , query]) => query === undefined)).toBe(true);
   });
 });
 
@@ -186,7 +228,7 @@ describe("Connect Code installation repositories", () => {
       status: "active",
       repository: "repo-1",
       issue: ISSUE_ID,
-      checkout_command: "git fetch origin PROJ-12-stop-shooting && git checkout PROJ-12-stop-shooting",
+      checkout_command: "git fetch origin PROJ-12-stop-shooting; git checkout PROJ-12-stop-shooting",
     });
 
     render(
@@ -205,9 +247,9 @@ describe("Connect Code installation repositories", () => {
     );
 
     expect(await screen.findByRole("button", { name: /makeplane/i })).toBeTruthy();
-    const baseBranchSelect = await screen.findByLabelText("Base branch");
+    const baseBranchSelect = await findBranchPickerButton("Base branch");
     await waitFor(() => {
-      expect((baseBranchSelect as HTMLSelectElement).value).toBe("main");
+      expect(baseBranchSelect.textContent).toContain("main");
     });
 
     const submitButtons = screen.getAllByRole("button", { name: "Create branch" });
@@ -295,10 +337,10 @@ describe("Connect Code installation repositories", () => {
       />
     );
 
-    const baseBranchSelect = await screen.findByLabelText("Base branch");
+    const baseBranchSelect = await findBranchPickerButton("Base branch");
     await waitFor(() => {
       expect(githubMocks.listRepositoryBranches).toHaveBeenCalledWith("workspace", "project-id", issueId, "123");
-      expect((baseBranchSelect as HTMLSelectElement).value).toBe("main");
+      expect(baseBranchSelect.textContent).toContain("main");
     });
 
     await user.click(screen.getByRole("button", { name: /makeplane/i }));
@@ -306,10 +348,8 @@ describe("Connect Code installation repositories", () => {
 
     await waitFor(() => {
       expect(githubMocks.listRepositoryBranches).toHaveBeenCalledWith("workspace", "project-id", issueId, "456");
-      const updatedSelect = screen.getByLabelText("Base branch") as HTMLSelectElement;
-      expect(screen.getByRole("option", { name: "master" })).toBeTruthy();
-      expect(updatedSelect.value).toBe("master");
     });
+    expect((await findBranchPickerButton("Base branch")).textContent).toContain("master");
   });
 
   it("shows disconnected state even when a project default exists", async () => {
@@ -449,10 +489,11 @@ describe("Connect Code create pull request", () => {
     expect(screen.getByRole("button", { name: "Create pull request", pressed: true })).toBeTruthy();
     expect(await screen.findByTestId("compare-rail")).toBeTruthy();
 
-    const headSelect = await screen.findByLabelText("head");
+    const headSelect = await findBranchPickerButton("head");
     await waitFor(() => {
-      expect((headSelect as HTMLSelectElement).value).toBe("feature/login");
+      expect(headSelect.textContent).toContain("feature/login");
     });
+    expect(headSelect.tagName).toBe("BUTTON");
 
     const submitButtons = screen.getAllByRole("button", { name: "Create pull request" });
     await user.click(submitButtons[submitButtons.length - 1]);

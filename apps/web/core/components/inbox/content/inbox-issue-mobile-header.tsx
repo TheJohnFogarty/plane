@@ -30,6 +30,7 @@ import type { IInboxIssueStore } from "@/store/inbox/inbox-issue.store";
 
 // local imports
 import { InboxIssueStatus } from "../inbox-issue-status";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   workspaceSlug: string;
@@ -57,6 +58,7 @@ type Props = {
 };
 
 export const InboxIssueActionsMobileHeader = observer(function InboxIssueActionsMobileHeader(props: Props) {
+  const { t } = useTranslation();
   const {
     inboxIssue,
     isSubmitting,
@@ -104,7 +106,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
   return (
     <Header variant={EHeaderVariant.SECONDARY} className="justify-start">
       {isNotificationEmbed && (
-        <button onClick={embedRemoveCurrentNotification}>
+        <button aria-label={t("common.close_peek_view")} onClick={embedRemoveCurrentNotification}>
           <MoveRight className="mr-2 h-4 w-4 text-tertiary hover:text-secondary" />
         </button>
       )}

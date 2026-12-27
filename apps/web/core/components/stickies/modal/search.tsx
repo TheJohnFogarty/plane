@@ -89,6 +89,7 @@ export const StickySearch = observer(function StickySearch() {
         />
         {isSearchOpen && (
           <button
+            aria-label={t("close")}
             type="button"
             className="grid place-items-center"
             onClick={() => {

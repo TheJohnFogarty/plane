@@ -34,6 +34,8 @@ import type { ModalPortalProps } from "./types";
  */
 export function ModalPortal({
   children,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   isOpen,
   onClose,
   portalId = DEFAULT_PORTAL_ID,
@@ -98,6 +100,8 @@ export function ModalPortal({
       className={cn("absolute inset-0 h-full w-full overflow-y-auto", className)}
       style={{ zIndex: MODAL_Z_INDEX }}
       role="dialog"
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
     >
       {showOverlay && (
         <div

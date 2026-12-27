@@ -58,6 +58,7 @@ export function CalloutBlockColorSelector(props: Props) {
               {COLORS_LIST.map((color) => (
                 <button
                   key={color.key}
+                  aria-label={`Background color: ${color.label}`}
                   type="button"
                   className="size-6 flex-shrink-0 rounded-sm border-[0.5px] border-strong-1 transition-opacity hover:opacity-60"
                   style={{
@@ -69,6 +70,7 @@ export function CalloutBlockColorSelector(props: Props) {
               <button
                 type="button"
                 className="grid size-6 flex-shrink-0 place-items-center rounded-sm border-[0.5px] border-strong-1 text-tertiary transition-colors hover:bg-layer-1-hover"
+                aria-label="Reset background color"
                 onClick={() => handleColorSelect(null)}
               >
                 <Ban className="size-4" />

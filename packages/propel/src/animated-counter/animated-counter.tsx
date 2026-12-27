@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useReducedMotion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { cn } from "../utils";
 
@@ -20,8 +21,8 @@ const sizeClasses = {
 };
 
 export function AnimatedCounter({ count, className, size = "md" }: AnimatedCounterProps) {
+  const shouldReduceMotion = useReducedMotion();
   // states
-  const [displayCount, setDisplayCount] = useState(count);
   const [prevCount, setPrevCount] = useState(count);
   const [isAnimating, setIsAnimating] = useState(false);
   const [direction, setDirection] = useState<"up" | "down" | null>(null);
@@ -32,9 +33,6 @@ export function AnimatedCounter({ count, className, size = "md" }: AnimatedCount
       setDirection(count > prevCount ? "up" : "down");
       setIsAnimating(true);
       setAnimationKey((prev) => prev + 1);
-
-      // Update the display count immediately, animation will show the transition
-      setDisplayCount(count);
 
       // End animation after CSS transition
       const timer = setTimeout(() => {
@@ -52,7 +50,7 @@ export function AnimatedCounter({ count, className, size = "md" }: AnimatedCount
   return (
     <div className={cn("relative inline-flex min-w-2 items-center justify-center overflow-hidden", sizeClass)}>
       {/* Previous number sliding out */}
-      {isAnimating && (
+      {isAnimating && !shouldReduceMotion && (
         <span
           key={`prev-${animationKey}`}
           className={cn(
@@ -79,13 +77,13 @@ export function AnimatedCounter({ count, className, size = "md" }: AnimatedCount
           !isAnimating && "opacity-100",
           sizeClass,
           {
-            "animate-slide-in-from-bottom": isAnimating && direction === "up",
-            "animate-slide-in-from-top": isAnimating && direction === "down",
+            "animate-slide-in-from-bottom": isAnimating && !shouldReduceMotion && direction === "up",
+            "animate-slide-in-from-top": isAnimating && !shouldReduceMotion && direction === "down",
           },
           className
         )}
       >
-        {displayCount}
+        {count}
       </span>
     </div>
   );

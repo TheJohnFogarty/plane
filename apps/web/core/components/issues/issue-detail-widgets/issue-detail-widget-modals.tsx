@@ -6,12 +6,15 @@
 
 import React from "react";
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { ISearchIssueResponse, TIssue, TIssueServiceType, TWorkItemWidgets } from "@plane/types";
 // components
 import { ExistingIssuesListModal } from "@/components/core/modals/existing-issues-list-modal";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+// local imports
+import { notifyCircularBlocker } from "../blocked-work-item";
 // plane web imports
 import { WorkItemAdditionalWidgetModals } from "@/plane-web/components/issues/issue-detail-widgets/modals";
 // local imports
@@ -51,6 +54,7 @@ export const IssueDetailWidgetModals = observer(function IssueDetailWidgetModals
   } = useIssueDetail(issueServiceType);
 
   // helper hooks
+  const { t } = useTranslation();
   const subIssueOperations = useSubIssueOperations(issueServiceType);
   const handleLinkOperations = useLinkOperations(workspaceSlug, projectId, issueId, issueServiceType);
 
@@ -119,13 +123,24 @@ export const IssueDetailWidgetModals = observer(function IssueDetailWidgetModals
       return;
     }
 
-    await createRelation(
-      workspaceSlug,
-      projectId,
-      issueId,
-      relationKey,
-      data.map((i) => i.id)
-    );
+    try {
+      await createRelation(
+        workspaceSlug,
+        projectId,
+        issueId,
+        relationKey,
+        data.map((i) => i.id)
+      );
+    } catch (error) {
+      if (!notifyCircularBlocker(error, t)) {
+        setToast({
+          type: TOAST_TYPE.ERROR,
+          title: t("toast.error"),
+          message: t("issue.blocked.relation_failed"),
+        });
+      }
+      return;
+    }
 
     toggleRelationModal(null, null);
   };

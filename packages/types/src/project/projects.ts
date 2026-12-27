@@ -193,6 +193,7 @@ export interface ISearchIssueResponse {
   state__name: string;
   workspace__slug: string;
   type_id: string | null;
+  color?: string;
 }
 
 export type TPartialProject = IPartialProject;

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { useForm } from "react-hook-form";
@@ -27,6 +28,7 @@ type Props = {
 };
 
 export const CommentCardEditForm = observer(function CommentCardEditForm(props: Props) {
+  const { t } = useTranslation();
   const {
     activityOperations,
     comment,
@@ -114,6 +116,7 @@ export const CommentCardEditForm = observer(function CommentCardEditForm(props: 
       <div className="flex gap-2 self-end">
         {!isEmpty && (
           <button
+            aria-label={t("save")}
             type="button"
             onClick={handleSubmit(onEnter)}
             disabled={isDisabled}
@@ -126,6 +129,7 @@ export const CommentCardEditForm = observer(function CommentCardEditForm(props: 
           </button>
         )}
         <button
+          aria-label={t("close")}
           type="button"
           disabled={isSubmitting}
           className={cn(

@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@plane/utils";
+import { SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH } from "../constants";
 
 type TGanttSidebarResizeHandleProps = {
   sidebarWidth: number;
@@ -60,6 +61,21 @@ export function GanttSidebarResizeHandle(props: TGanttSidebarResizeHandleProps) 
       )}
       onMouseDown={startResizing}
       role="separator"
+      tabIndex={0}
+      aria-valuemin={SIDEBAR_MIN_WIDTH}
+      aria-valuemax={SIDEBAR_MAX_WIDTH}
+      onKeyDown={(event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const step = event.shiftKey ? 50 : 10;
+        const nextWidth =
+          event.key === "Home"
+            ? SIDEBAR_MIN_WIDTH
+            : event.key === "End"
+              ? SIDEBAR_MAX_WIDTH
+              : sidebarWidth + (event.key === "ArrowLeft" ? -step : step);
+        setSidebarWidth(Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, nextWidth)));
+      }}
       aria-orientation="vertical"
       aria-label="Resize work item pane"
       aria-valuenow={sidebarWidth}

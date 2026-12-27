@@ -68,6 +68,7 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
         </Tooltip>
         <Tooltip tooltipContent="Help" position={isSidebarCollapsed ? "right" : "top"} className="ml-4">
           <button
+            aria-label="Help"
             type="button"
             className={`ml-auto grid place-items-center rounded-md p-1.5 text-secondary outline-none hover:bg-layer-1-hover hover:text-primary ${
               isSidebarCollapsed ? "w-full" : ""
@@ -79,6 +80,7 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
         </Tooltip>
         <Tooltip tooltipContent="Toggle sidebar" position={isSidebarCollapsed ? "right" : "top"} className="ml-4">
           <button
+            aria-label="Toggle sidebar"
             type="button"
             className={`grid place-items-center rounded-md p-1.5 text-secondary outline-none hover:bg-layer-1-hover hover:text-primary ${
               isSidebarCollapsed ? "w-full" : ""

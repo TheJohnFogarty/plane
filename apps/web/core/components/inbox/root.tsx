@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { PanelLeft } from "lucide-react";
 // plane imports
@@ -39,17 +39,20 @@ export const InboxIssueRoot = observer(function InboxIssueRoot(props: TInboxIssu
   const { loader, error, currentTab, currentInboxProjectId, handleCurrentTab, fetchInboxIssues } = useProjectInbox();
   const issueTypeStore = useIssueType();
   const currentTabRef = useRef(currentTab);
-  currentTabRef.current = currentTab;
   const currentInboxProjectIdRef = useRef(currentInboxProjectId);
-  currentInboxProjectIdRef.current = currentInboxProjectId;
   const navigationTabRef = useRef(navigationTab);
-  navigationTabRef.current = navigationTab;
   const handleCurrentTabRef = useRef(handleCurrentTab);
-  handleCurrentTabRef.current = handleCurrentTab;
   const fetchInboxIssuesRef = useRef(fetchInboxIssues);
-  fetchInboxIssuesRef.current = fetchInboxIssues;
   const issueTypeStoreRef = useRef(issueTypeStore);
-  issueTypeStoreRef.current = issueTypeStore;
+
+  useLayoutEffect(() => {
+    currentTabRef.current = currentTab;
+    currentInboxProjectIdRef.current = currentInboxProjectId;
+    navigationTabRef.current = navigationTab;
+    handleCurrentTabRef.current = handleCurrentTab;
+    fetchInboxIssuesRef.current = fetchInboxIssues;
+    issueTypeStoreRef.current = issueTypeStore;
+  }, [currentTab, currentInboxProjectId, navigationTab, handleCurrentTab, fetchInboxIssues, issueTypeStore]);
 
   useEffect(() => {
     if (!workspaceSlug || !projectId) return;

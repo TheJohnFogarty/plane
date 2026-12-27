@@ -12,7 +12,7 @@ import { EInboxIssueSource } from "@plane/types";
 import { capitalizeFirstLetter } from "@plane/utils";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // local imports
-import { IssueActivityBlockComponent } from "./";
+import { IssueActivityBlockComponent } from "./helpers/activity-block";
 
 type TIssueDefaultActivity = { activityId: string; ends: "top" | "bottom" | undefined };
 

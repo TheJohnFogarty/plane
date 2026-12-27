@@ -52,6 +52,7 @@ export function IconRoot(props: IconRootProps) {
               <SearchIcon className="absolute bottom-3 left-2.5 h-3.5 w-3.5 text-placeholder" />
 
               <input
+                aria-label="Search icons"
                 placeholder="Search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -72,6 +73,7 @@ export function IconRoot(props: IconRootProps) {
               <span className="flex-shrink-0 text-11 text-tertiary">HEX</span>
               <span className="-mr-1 flex-shrink-0 text-11 text-secondary">#</span>
               <input
+                aria-label="Hex color"
                 autoFocus
                 type="text"
                 value={hexValue}
@@ -87,6 +89,7 @@ export function IconRoot(props: IconRootProps) {
             DEFAULT_COLORS.map((curCol) => (
               <button
                 key={curCol}
+                aria-label={`Select color ${curCol}`}
                 type="button"
                 className="grid size-5 place-items-center"
                 onClick={() => {
@@ -99,6 +102,7 @@ export function IconRoot(props: IconRootProps) {
             ))
           )}
           <button
+            aria-label={showHexInput ? "Show color presets" : "Enter custom color"}
             type="button"
             className={cn("grid h-4 w-4 place-items-center rounded-full border border-transparent", {
               "border-strong-1": !showHexInput,

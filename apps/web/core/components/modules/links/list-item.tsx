@@ -19,6 +19,7 @@ import { getIconForLink, copyTextToClipboard, calculateTimeAgo } from "@plane/ut
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   handleDeleteLink: () => void;
@@ -28,6 +29,7 @@ type Props = {
 };
 
 export const ModulesLinksListItem = observer(function ModulesLinksListItem(props: Props) {
+  const { t } = useTranslation();
   const { handleDeleteLink, handleEditLink, isEditingAllowed, link } = props;
   // store hooks
   const { getUserDetails } = useMember();
@@ -65,6 +67,7 @@ export const ModulesLinksListItem = observer(function ModulesLinksListItem(props
         <div className="z-1 flex shrink-0 items-center">
           {isEditingAllowed && (
             <button
+              aria-label={t("edit")}
               type="button"
               className="grid place-items-center rounded-sm p-1 text-secondary hover:bg-layer-transparent-hover"
               data-ph-element={MODULE_TRACKER_ELEMENTS.LIST_ITEM}
@@ -78,6 +81,7 @@ export const ModulesLinksListItem = observer(function ModulesLinksListItem(props
             </button>
           )}
           <button
+            aria-label={t("copy_link")}
             type="button"
             onClick={() => copyToClipboard(link.url)}
             className="grid place-items-center rounded-sm p-1 text-secondary hover:bg-layer-transparent-hover"
@@ -86,6 +90,7 @@ export const ModulesLinksListItem = observer(function ModulesLinksListItem(props
           </button>
           {isEditingAllowed && (
             <button
+              aria-label={t("delete")}
               type="button"
               className="grid place-items-center rounded-sm p-1 text-secondary hover:bg-layer-transparent-hover"
               data-ph-element={MODULE_TRACKER_ELEMENTS.LIST_ITEM}

@@ -12,7 +12,7 @@ import { generateQueryParams } from "@plane/utils";
 import { useModule } from "@/hooks/store/use-module";
 import { useAppRouter } from "@/hooks/use-app-router";
 // components
-import { ModuleAnalyticsSidebar } from "./";
+import { ModuleAnalyticsSidebar } from "./analytics-sidebar/root";
 
 type Props = {
   projectId: string;

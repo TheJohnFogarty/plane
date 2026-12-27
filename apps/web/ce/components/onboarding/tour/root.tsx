@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -79,6 +80,7 @@ const TOUR_STEPS: {
 ];
 
 export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) {
+  const { t } = useTranslation();
   const { onComplete } = props;
   // states
   const [step, setStep] = useState<TTourSteps>("welcome");
@@ -132,6 +134,7 @@ export const TourRoot = observer(function TourRoot(props: TOnboardingTourProps) 
       ) : (
         <div className="relative grid h-3/5 w-4/5 grid-cols-10 overflow-hidden rounded-[10px] bg-surface-1 sm:h-3/4 md:w-1/2 lg:w-3/5">
           <button
+            aria-label={t("close")}
             type="button"
             className="fixed top-[19%] right-[9%] z-10 translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-strong bg-surface-1 p-1 sm:top-[11.5%] md:right-[24%] lg:right-[19%]"
             onClick={onComplete}

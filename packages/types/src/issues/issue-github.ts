@@ -63,6 +63,11 @@ export type TIssueGithubRemoteBranch = {
   commit_sha: string;
 };
 
+export type TIssueGithubRemoteBranches = {
+  branches: TIssueGithubRemoteBranch[];
+  truncated?: boolean;
+};
+
 export type TIssueGithubRemotePullRequest = {
   number: number;
   title: string;

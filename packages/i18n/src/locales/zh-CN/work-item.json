@@ -195,6 +195,21 @@
       "implements": "实现",
       "implemented_by": "实现者"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "被 {count, plural, one {#} other {#}} 个状态为 {state} 的工作项阻止",
+        "mixed": "被 {count, plural, one {#} other {#}} 个未完成的工作项阻止"
+      },
+      "completion_refused": {
+        "title": "工作项已被阻止",
+        "message": "在阻止它的工作项完成之前，无法将其完成。"
+      },
+      "circular": {
+        "title": "循环阻止",
+        "message": "此关系会导致工作项相互循环阻止。"
+      },
+      "relation_failed": "无法添加关系，请重试。"
+    },
     "copy_link": "复制工作项链接",
     "delete": {
       "label": "删除工作项",

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * See the LICENSE file for details.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Copy } from "lucide-react";
 // plane imports
@@ -39,7 +39,8 @@ export function DuplicateProjectModal(props: DuplicateProjectModalProps) {
   const { t } = useTranslation();
   const router = useAppRouter();
   const { duplicateProject } = useProject();
-  const [shouldAutoSyncIdentifier, setShouldAutoSyncIdentifier] = useState(true);
+  const shouldAutoSyncIdentifier = useRef(true);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const {
     control,
@@ -57,19 +58,31 @@ export function DuplicateProjectModal(props: DuplicateProjectModalProps) {
 
   useEffect(() => {
     if (!isOpen || !project) return;
+    if (closeTimer.current !== null) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
     const name = `${project.name} (copy)`.slice(0, 255);
     reset({
       name,
       identifier: deriveIdentifier(name),
     });
-    setShouldAutoSyncIdentifier(true);
+    shouldAutoSyncIdentifier.current = true;
   }, [isOpen, project, reset]);
 
+  useEffect(
+    () => () => {
+      if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+    },
+    []
+  );
+
   const handleClose = () => {
-    const timer = setTimeout(() => {
+    if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => {
       reset({ name: "", identifier: "" });
-      setShouldAutoSyncIdentifier(true);
-      clearTimeout(timer);
+      shouldAutoSyncIdentifier.current = true;
+      closeTimer.current = null;
     }, 350);
     onClose();
   };
@@ -150,7 +163,7 @@ export function DuplicateProjectModal(props: DuplicateProjectModalProps) {
                   value={value}
                   onChange={(e) => {
                     onChange(e);
-                    if (shouldAutoSyncIdentifier) {
+                    if (shouldAutoSyncIdentifier.current) {
                       setValue("identifier", deriveIdentifier(e.target.value));
                     }
                   }}
@@ -191,7 +204,7 @@ export function DuplicateProjectModal(props: DuplicateProjectModalProps) {
                   type="text"
                   value={value}
                   onChange={(e) => {
-                    setShouldAutoSyncIdentifier(false);
+                    shouldAutoSyncIdentifier.current = false;
                     onChange(projectIdentifierSanitizer(e.target.value).substring(0, 10));
                   }}
                   hasError={Boolean(errors.identifier)}

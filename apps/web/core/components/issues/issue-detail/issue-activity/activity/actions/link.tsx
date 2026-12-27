@@ -9,7 +9,8 @@ import { MessageSquare } from "lucide-react";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
-import { IssueActivityBlockComponent, IssueLink } from "./";
+import { IssueActivityBlockComponent } from "./helpers/activity-block";
+import { IssueLink } from "./helpers/issue-link";
 
 type TIssueLinkActivity = { activityId: string; showIssue?: boolean; ends: "top" | "bottom" | undefined };
 
@@ -39,7 +40,7 @@ export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIss
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              {activity.new_value}
             </a>
           </>
         ) : activity.verb === "updated" ? (
@@ -51,7 +52,7 @@ export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIss
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              {activity.old_value}
             </a>
           </>
         ) : (
@@ -63,7 +64,7 @@ export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIss
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              {activity.old_value}
             </a>
           </>
         )}

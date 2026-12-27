@@ -12,6 +12,17 @@ import { TimeLineStore } from "./timeline";
 export class RootStore extends CoreRootStore {
   timelineStore: ITimelineStore;
 
+  override dispose = () => {
+    this.issue.dispose();
+    this.timelineStore.dispose();
+  };
+
+  override resetOnSignOut() {
+    this.timelineStore.dispose();
+    super.resetOnSignOut();
+    this.timelineStore = new TimeLineStore(this);
+  }
+
   constructor() {
     super();
 

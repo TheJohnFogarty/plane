@@ -20,6 +20,7 @@ import { CustomMenu, DragHandle } from "@plane/ui";
 import { cn } from "@plane/utils";
 // components
 import { LabelName } from "./label-name";
+import { useTranslation } from "@plane/i18n";
 
 export interface ICustomMenuItem {
   CustomIcon: LucideIcon | React.FC<ISvgIcons>;
@@ -41,6 +42,7 @@ interface ILabelItemBlock {
 }
 
 export function LabelItemBlock(props: ILabelItemBlock) {
+  const { t } = useTranslation();
   const {
     label,
     isDragging,
@@ -97,6 +99,7 @@ export function LabelItemBlock(props: ILabelItemBlock) {
           {!isLabelGroup && (
             <div className="py-0.5">
               <button
+                aria-label={`${t("delete")}: ${label.name}`}
                 className="flex size-5 items-center justify-center rounded-sm hover:bg-layer-1"
                 onClick={() => {
                   handleLabelDelete(label);

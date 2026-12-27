@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 // icons
 import { CloseIcon, PriorityIcon } from "@plane/propel/icons";
 import type { TIssuePriorities } from "@plane/types";
+import { useTranslation } from "@plane/i18n";
 // types
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export const AppliedPriorityFilters = observer(function AppliedPriorityFilters(props: Props) {
+  const { t } = useTranslation();
   const { handleRemove, values, editable } = props;
 
   return (
@@ -28,6 +30,7 @@ export const AppliedPriorityFilters = observer(function AppliedPriorityFilters(p
           {priority}
           {editable && (
             <button
+              aria-label={`${t("remove")}: ${priority}`}
               type="button"
               className="grid place-items-center text-tertiary hover:text-secondary"
               onClick={() => handleRemove(priority)}

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useMemo } from "react";
 // hooks
 import { useCurrentTime } from "@/hooks/use-current-time";
 
@@ -17,12 +18,16 @@ export function ProfileSidebarTime(props: Props) {
   const { currentTime } = useCurrentTime();
 
   // Create a date object for the current time in the specified timezone
-  const formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: timeZone,
-    hour12: false, // Use 24-hour format
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const formatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: timeZone,
+        hour12: false, // Use 24-hour format
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    [timeZone]
+  );
   const timeString = formatter.format(currentTime);
 
   return (

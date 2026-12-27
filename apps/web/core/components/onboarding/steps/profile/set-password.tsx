@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { passwordsMismatch } from "./password-validation";
 import React, { useState, useCallback, useMemo } from "react";
 import { useTranslation } from "@plane/i18n";
 import { LockIcon, ChevronDownIcon } from "@plane/propel/icons";
@@ -19,10 +20,6 @@ interface SetPasswordRootProps {
   onPasswordChange?: (password: string) => void;
   onConfirmPasswordChange?: (confirmPassword: string) => void;
   disabled?: boolean;
-}
-
-export function passwordsMismatch(password: string, confirmPassword: string): boolean {
-  return confirmPassword.length > 0 && password !== confirmPassword;
 }
 
 export function SetPasswordRoot({ onPasswordChange, onConfirmPasswordChange, disabled = false }: SetPasswordRootProps) {

@@ -41,6 +41,24 @@ describe("Kanban parent badge", () => {
     render(<KanbanParentBadge issue={issue} />);
     expect(screen.getByTitle("ROBOT-42 · Controls").style.borderColor).toBe("rgb(18, 52, 86)");
   });
+  it("retains the saved color when a lightweight parent is cached after the board loads", () => {
+    const { rerender } = render(<KanbanParentBadge issue={issue} />);
+    expect(screen.getByTitle("ROBOT-42 · Integration").style.borderColor).toBe("rgb(130, 80, 223)");
+
+    getParent.mockReturnValue({ id: "parent", name: "Integration" });
+    rerender(<KanbanParentBadge issue={{ ...issue }} />);
+    expect(screen.getByTitle("ROBOT-42 · Integration").style.borderColor).toBe("rgb(130, 80, 223)");
+  });
+  it("uses the summary name and color when the cached parent only has an ID", () => {
+    getParent.mockReturnValue({ id: "parent" });
+    render(<KanbanParentBadge issue={issue} />);
+    expect(screen.getByTitle("ROBOT-42 · Integration").style.borderColor).toBe("rgb(130, 80, 223)");
+  });
+  it("does not restore the summary color after the saved color is explicitly cleared", () => {
+    getParent.mockReturnValue({ id: "parent", name: "Integration", color: "" });
+    render(<KanbanParentBadge issue={issue} />);
+    expect(screen.getByTitle("ROBOT-42 · Integration").style.borderColor).toBe("");
+  });
   it("omits stale parent data after changing the relationship", () => {
     const { container } = render(<KanbanParentBadge issue={{ ...issue, parent_id: "new-parent" }} />);
     expect(container.textContent).toBe("");

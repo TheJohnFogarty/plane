@@ -16,6 +16,7 @@ import { cn, generateWorkItemLink } from "@plane/utils";
 // components
 import { ExistingIssuesListModal } from "@/components/core/modals/existing-issues-list-modal";
 // hooks
+import { notifyCircularBlocker } from "@/components/issues/blocked-work-item";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssueById } from "@/hooks/store/use-issues";
 import { useProject } from "@/hooks/store/use-project";
@@ -24,6 +25,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useTimeLineRelationOptions } from "@/plane-web/components/relations";
 import type { TIssueRelationTypes } from "@plane/types";
 import type { TRelationObject } from "../issue-detail-widgets/relations";
+import { useTranslation } from "@plane/i18n";
 
 type TIssueRelationSelect = {
   className?: string;
@@ -45,6 +47,7 @@ export const IssueRelationSelect = observer(function IssueRelationSelect(props: 
     toggleRelationModal,
   } = useIssueDetail();
   const { isMobile } = usePlatformOS();
+  const { t } = useTranslation();
   const relationIssueIds = getRelationByIssueIdRelationType(issueId, relationKey);
   const ISSUE_RELATION_OPTIONS = useTimeLineRelationOptions();
 
@@ -58,13 +61,24 @@ export const IssueRelationSelect = observer(function IssueRelationSelect(props: 
       return;
     }
 
-    await createRelation(
-      workspaceSlug,
-      projectId,
-      issueId,
-      relationKey,
-      data.map((i) => i.id)
-    );
+    try {
+      await createRelation(
+        workspaceSlug,
+        projectId,
+        issueId,
+        relationKey,
+        data.map((i) => i.id)
+      );
+    } catch (error) {
+      if (!notifyCircularBlocker(error, t)) {
+        setToast({
+          type: TOAST_TYPE.ERROR,
+          title: t("toast.error"),
+          message: t("issue.blocked.relation_failed"),
+        });
+      }
+      return;
+    }
 
     toggleRelationModal(null, null);
   };
@@ -155,6 +169,7 @@ const IssueRelationItem = observer(function IssueRelationItem(props: {
     relationIssueId: string
   ) => void;
 }) {
+  const { t } = useTranslation();
   const {
     relationIssueId,
     workspaceSlug,
@@ -196,6 +211,7 @@ const IssueRelationItem = observer(function IssueRelationItem(props: {
       {!disabled && (
         <Tooltip tooltipContent="Remove" position="bottom" isMobile={isMobile}>
           <button
+            aria-label={t("common.actions.remove_relation")}
             type="button"
             onClick={(e) => {
               e.preventDefault();

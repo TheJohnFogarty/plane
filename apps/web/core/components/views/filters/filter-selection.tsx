@@ -20,6 +20,7 @@ import { FilterOption } from "@/components/issues/issue-layouts/filters";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // plane web components
 import { FilterByAccess } from "@/plane-web/components/views/filters/access-filter";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   filters: TViewFilters;
@@ -28,6 +29,7 @@ type Props = {
 };
 
 export const ViewFiltersSelection = observer(function ViewFiltersSelection(props: Props) {
+  const { t } = useTranslation();
   const { filters, handleFiltersUpdate, memberIds } = props;
   // states
   const [filtersSearchQuery, setFiltersSearchQuery] = useState("");
@@ -57,6 +59,7 @@ export const ViewFiltersSelection = observer(function ViewFiltersSelection(props
         <div className="flex items-center gap-1.5 rounded-sm border-[0.5px] border-subtle bg-surface-2 px-1.5 py-1 text-11">
           <SearchIcon className="text-placeholder" width={12} height={12} strokeWidth={2} />
           <input
+            aria-label={t("search")}
             type="text"
             className="w-full bg-surface-2 outline-none placeholder:text-placeholder"
             placeholder="Search"
@@ -65,7 +68,12 @@ export const ViewFiltersSelection = observer(function ViewFiltersSelection(props
             onChange={(e) => setFiltersSearchQuery(e.target.value)}
           />
           {filtersSearchQuery !== "" && (
-            <button type="button" className="grid place-items-center" onClick={() => setFiltersSearchQuery("")}>
+            <button
+              aria-label={t("power_k.search_menu.clear_search")}
+              type="button"
+              className="grid place-items-center"
+              onClick={() => setFiltersSearchQuery("")}
+            >
               <CloseIcon className="text-tertiary" height={12} width={12} strokeWidth={2} />
             </button>
           )}

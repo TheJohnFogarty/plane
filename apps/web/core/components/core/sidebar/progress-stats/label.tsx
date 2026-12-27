@@ -29,6 +29,7 @@ type TLabelStatComponent = {
 
 export const LabelStatComponent = observer(function LabelStatComponent(props: TLabelStatComponent) {
   const { distribution, isEditable, selectedLabelIds, handleLabelFiltersUpdate } = props;
+  const selectedLabelIdsMembership = new Set(selectedLabelIds ?? []);
   const { t } = useTranslation();
   return (
     <div>
@@ -53,7 +54,7 @@ export const LabelStatComponent = observer(function LabelStatComponent(props: TL
                 total={label.total}
                 {...(isEditable && {
                   onClick: () => handleLabelFiltersUpdate(label.id),
-                  selected: label.id ? selectedLabelIds.includes(label.id) : false,
+                  selected: label.id ? selectedLabelIdsMembership.has(label.id) : false,
                 })}
               />
             );

@@ -11,8 +11,10 @@ import { Tag } from "@plane/ui";
 // hooks
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
 import { useProjectState } from "@/hooks/store/use-project-state";
+import { useTranslation } from "@plane/i18n";
 
 export const InboxIssueAppliedFiltersState = observer(function InboxIssueAppliedFiltersState() {
+  const { t } = useTranslation();
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
   const { getStateById } = useProjectState();
@@ -39,6 +41,7 @@ export const InboxIssueAppliedFiltersState = observer(function InboxIssueApplied
             </div>
             <div className="truncate text-11">{optionDetail?.name}</div>
             <button
+              aria-label={`${t("remove")}: ${optionDetail.name}`}
               type="button"
               className="relative flex h-3 w-3 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden text-tertiary transition-all hover:text-secondary"
               onClick={() => handleInboxIssueFilters("state", handleFilterValue(optionDetail?.id))}
@@ -50,6 +53,7 @@ export const InboxIssueAppliedFiltersState = observer(function InboxIssueApplied
       })}
 
       <button
+        aria-label={t("common.clear_all")}
         type="button"
         className="relative flex h-3 w-3 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden text-tertiary transition-all hover:text-secondary"
         onClick={clearFilter}

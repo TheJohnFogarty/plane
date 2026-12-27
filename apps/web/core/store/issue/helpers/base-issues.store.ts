@@ -52,6 +52,7 @@ import {
   resolveBeginIssuesFetch,
   shouldReuseWarmCollection,
 } from "./collection-ref";
+import { withDerivedEpicId } from "./epic-group-options";
 import type { IBaseIssueFilterStore } from "./issue-filter-helper.store";
 
 export type TIssueDisplayFilterOptions = Exclude<TIssueGroupByOptions, null> | "target_date";
@@ -135,6 +136,7 @@ export const ISSUE_GROUP_BY_KEY: Record<TIssueDisplayFilterOptions, keyof TIssue
   target_date: "target_date",
   cycle: "cycle_id",
   module: "module_ids",
+  epic: "epic_id",
   team_project: "project_id",
 };
 
@@ -142,6 +144,7 @@ export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof
   project: "project_id",
   cycle: "cycle_id",
   module: "module_ids",
+  epic: "parent_id",
   state: "state_id",
   "state_detail.group": "state__group", // state_detail.group is only being used for state_group display,
   priority: "priority",
@@ -636,10 +639,12 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   ) {
     // Store Before state of the issue
     const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(issueId));
+    // epic_id follows parent_id; keep it local, the server derives its own
+    const localData = withDerivedEpicId(data, this.rootIssueStore.issues.getIssueById);
     try {
       // Update the Respective Stores
-      this.rootIssueStore.issues.updateIssue(issueId, data);
-      this.updateIssueList({ ...issueBeforeUpdate, ...data } as TIssue, issueBeforeUpdate);
+      this.rootIssueStore.issues.updateIssue(issueId, localData);
+      this.updateIssueList({ ...issueBeforeUpdate, ...localData } as TIssue, issueBeforeUpdate);
 
       // Check if should Sync
       if (!shouldSync) return;
@@ -658,7 +663,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     } catch (error) {
       // If errored out update store again to revert the change
       this.rootIssueStore.issues.updateIssue(issueId, issueBeforeUpdate ?? {});
-      this.updateIssueList(issueBeforeUpdate, { ...issueBeforeUpdate, ...data } as TIssue);
+      this.updateIssueList(issueBeforeUpdate, { ...issueBeforeUpdate, ...localData } as TIssue);
       throw error;
     }
   }

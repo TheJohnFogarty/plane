@@ -14,6 +14,7 @@ import { Input } from "@plane/ui";
 import { usePowerK } from "@/hooks/store/use-power-k";
 // local imports
 import { ShortcutRenderer } from "../renderer/shortcut";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   isOpen: boolean;
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export function ShortcutsModal(props: Props) {
+  const { t } = useTranslation();
   const { isOpen, onClose } = props;
   // states
   const [query, setQuery] = useState("");
@@ -65,7 +67,7 @@ export function ShortcutsModal(props: Props) {
                 <div className="flex h-[61vh] w-full flex-col space-y-4 overflow-hidden rounded-lg bg-surface-1 py-5 shadow-raised-200 transition-all sm:w-[28rem]">
                   <Dialog.Title as="h3" className="flex justify-between px-5">
                     <span className="text-16 font-medium">Keyboard shortcuts</span>
-                    <button type="button" onClick={handleClose}>
+                    <button aria-label={t("close")} type="button" onClick={handleClose}>
                       <CloseIcon className="h-4 w-4 text-secondary hover:text-primary" aria-hidden="true" />
                     </button>
                   </Dialog.Title>

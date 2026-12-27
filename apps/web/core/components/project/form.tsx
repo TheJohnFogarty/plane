@@ -161,37 +161,43 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
       timezone: formData.timezone,
     };
 
-    // Handle cover image changes
     try {
-      const coverImagePayload = await handleCoverImageChange(project.cover_image_url, formData.cover_image_url, {
-        workspaceSlug: workspaceSlug.toString(),
-        entityIdentifier: project.id,
-        entityType: EFileAssetType.PROJECT_COVER,
-        isUserAsset: false,
-      });
+      // Handle cover image changes
+      try {
+        const coverImagePayload = await handleCoverImageChange(project.cover_image_url, formData.cover_image_url, {
+          workspaceSlug: workspaceSlug.toString(),
+          entityIdentifier: project.id,
+          entityType: EFileAssetType.PROJECT_COVER,
+          isUserAsset: false,
+        });
 
-      if (coverImagePayload) {
-        Object.assign(payload, coverImagePayload);
+        if (coverImagePayload) {
+          Object.assign(payload, coverImagePayload);
+        }
+      } catch (error) {
+        console.error("Error handling cover image:", error);
+        setToast({
+          type: TOAST_TYPE.ERROR,
+          title: t("toast.error"),
+          message: error instanceof Error ? error.message : "Failed to process cover image",
+        });
+        return;
       }
+
+      if (project.identifier !== formData.identifier) {
+        const res = await projectService.checkProjectIdentifierAvailability(workspaceSlug, payload.identifier ?? "");
+        if (res.exists) setError("identifier", { message: t("common.identifier_already_exists") });
+        else await handleUpdateChange(payload);
+      } else await handleUpdateChange(payload);
     } catch (error) {
-      console.error("Error handling cover image:", error);
       setToast({
         type: TOAST_TYPE.ERROR,
         title: t("toast.error"),
-        message: error instanceof Error ? error.message : "Failed to process cover image",
+        message: error instanceof Error ? error.message : t("something_went_wrong"),
       });
+    } finally {
       setIsLoading(false);
-      return;
     }
-
-    if (project.identifier !== formData.identifier) {
-      const res = await projectService.checkProjectIdentifierAvailability(workspaceSlug, payload.identifier ?? "");
-      if (res.exists) setError("identifier", { message: t("common.identifier_already_exists") });
-      else await handleUpdateChange(payload);
-    } else await handleUpdateChange(payload);
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 300);
   };
 
   return (

@@ -16,6 +16,7 @@ import { getFileURL } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
+import { useTranslation } from "@plane/i18n";
 
 type InboxIssueAppliedFiltersMemberProps = {
   filterKey: TInboxIssueFilterMemberKeys;
@@ -25,6 +26,7 @@ type InboxIssueAppliedFiltersMemberProps = {
 export const InboxIssueAppliedFiltersMember = observer(function InboxIssueAppliedFiltersMember(
   props: InboxIssueAppliedFiltersMemberProps
 ) {
+  const { t } = useTranslation();
   const { filterKey, label } = props;
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
@@ -57,6 +59,7 @@ export const InboxIssueAppliedFiltersMember = observer(function InboxIssueApplie
             </div>
             <div className="truncate text-11">{optionDetail?.display_name}</div>
             <button
+              aria-label={`${t("remove")}: ${optionDetail.display_name}`}
               type="button"
               className="relative flex h-3 w-3 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden text-tertiary transition-all hover:text-secondary"
               onClick={() => handleInboxIssueFilters(filterKey, handleFilterValue(value))}
@@ -68,6 +71,7 @@ export const InboxIssueAppliedFiltersMember = observer(function InboxIssueApplie
       })}
 
       <button
+        aria-label={t("common.clear_all")}
         type="button"
         className="relative flex h-3 w-3 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden text-tertiary transition-all hover:text-secondary"
         onClick={clearFilter}

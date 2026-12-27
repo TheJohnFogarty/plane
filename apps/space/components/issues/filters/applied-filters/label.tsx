@@ -34,6 +34,7 @@ export function AppliedLabelsFilters(props: Props) {
             />
             <span className="normal-case">{labelDetails.name}</span>
             <button
+              aria-label={`Remove ${labelDetails.name} label filter`}
               type="button"
               className="grid place-items-center text-tertiary hover:text-secondary"
               onClick={() => handleRemove(labelId)}

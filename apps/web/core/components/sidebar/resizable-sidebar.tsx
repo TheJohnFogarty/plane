@@ -76,6 +76,26 @@ export function ResizableSidebar({
     [isResizing, minWidth, maxWidth, setWidth, onWidthChange]
   );
 
+  const handleResizeKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      toggleCollapsed();
+      return;
+    }
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const step = event.shiftKey ? 50 : 10;
+    const requested =
+      event.key === "Home"
+        ? minWidth
+        : event.key === "End"
+          ? maxWidth
+          : width + (event.key === "ArrowLeft" ? -step : step);
+    const nextWidth = Math.min(maxWidth, Math.max(minWidth, requested));
+    setWidth(nextWidth);
+    onWidthChange?.(nextWidth);
+  };
+
   const startResizing = useCallback(
     (e: React.MouseEvent) => {
       setIsResizing(true);
@@ -108,6 +128,7 @@ export function ResizableSidebar({
 
   const handlePeekLeave = useCallback(() => {
     if (isCollapsed && !isAnyExtendedSidebarExpanded && !isAnySidebarDropdownOpen) {
+      clearTimeout(peekTimeoutRef.current);
       peekTimeoutRef.current = setTimeout(() => {
         setShowPeek(false);
       }, peekDuration);
@@ -167,7 +188,7 @@ export function ResizableSidebar({
   return (
     <>
       {/* Main Sidebar */}
-      <div
+      <aside
         id="main-sidebar"
         className={cn(
           "z-20 h-full border-r border-subtle bg-surface-1",
@@ -181,11 +202,10 @@ export function ResizableSidebar({
           minWidth: `${isCollapsed ? 0 : width}px`,
           maxWidth: `${isCollapsed ? 0 : width}px`,
         }}
-        role="complementary"
         aria-label="Main sidebar"
         data-prevent-outside-click={isMobile}
       >
-        <aside
+        <div
           className={cn(
             "group/sidebar relative flex h-full w-full flex-col overflow-hidden bg-surface-1 pt-3",
             isAnyExtendedSidebarExpanded && "rounded-none"
@@ -205,12 +225,18 @@ export function ResizableSidebar({
             onDoubleClick={() => toggleCollapsed()}
             onMouseDown={(e) => startResizing(e)}
             role="separator"
+            aria-orientation="vertical"
+            aria-valuenow={width}
+            aria-valuemin={minWidth}
+            aria-valuemax={maxWidth}
+            onKeyDown={handleResizeKeyDown}
             aria-label="Resize sidebar"
+            tabIndex={isCollapsed ? -1 : 0}
           />
-        </aside>
-      </div>
+        </div>
+      </aside>
       {/* Peek View */}
-      <div
+      <aside
         className={cn(
           "shadow-sm absolute left-0 z-20 h-full bg-surface-1",
           !isResizing && "transition-all duration-300 ease-in-out",
@@ -224,10 +250,9 @@ export function ResizableSidebar({
         }}
         onMouseEnter={handlePeekEnter}
         onMouseLeave={handlePeekLeave}
-        role="complementary"
         aria-label="Sidebar peek view"
       >
-        <aside
+        <div
           className={cn(
             "group/sidebar relative z-20 flex h-full w-full flex-col overflow-hidden bg-surface-1 pt-4",
             "self-center rounded-md rounded-tl-none rounded-bl-none border-r border-subtle",
@@ -247,10 +272,16 @@ export function ResizableSidebar({
             onDoubleClick={() => toggleCollapsed()}
             onMouseDown={(e) => startResizing(e)}
             role="separator"
+            aria-orientation="vertical"
+            aria-valuenow={width}
+            aria-valuemin={minWidth}
+            aria-valuemax={maxWidth}
+            onKeyDown={handleResizeKeyDown}
             aria-label="Resize sidebar"
+            tabIndex={isCollapsed && showPeek ? 0 : -1}
           />
-        </aside>
-      </div>
+        </div>
+      </aside>
 
       {/* Extended Sidebar */}
       {extendedSidebar}

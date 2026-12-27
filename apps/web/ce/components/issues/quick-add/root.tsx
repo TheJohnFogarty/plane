@@ -58,6 +58,7 @@ export const QuickAddIssueFormRoot = observer(function QuickAddIssueFormRoot(pro
 
   if (!projectDetail) return <></>;
 
+  // Resolve component bindings after the cyclic layout modules have initialized.
   const QUICK_ADD_ISSUE_FORMS: Record<EIssueLayoutTypes, FC<TQuickAddIssueForm>> = {
     [EIssueLayoutTypes.LIST]: ListQuickAddIssueForm,
     [EIssueLayoutTypes.KANBAN]: KanbanQuickAddIssueForm,

@@ -20,6 +20,14 @@ type Props = {
   showOutline?: boolean;
 };
 
+const HeadingComponent: {
+  [key: number]: React.FC<THeadingComponentProps>;
+} = {
+  1: OutlineHeading1,
+  2: OutlineHeading2,
+  3: OutlineHeading3,
+};
+
 export function PageContentBrowser(props: Props) {
   const { className, editorRef, emptyState, setSidePeekVisible, showOutline = false } = props;
   // states
@@ -41,14 +49,6 @@ export function PageContentBrowser(props: Props) {
     },
     [editorRef, setSidePeekVisible]
   );
-
-  const HeadingComponent: {
-    [key: number]: React.FC<THeadingComponentProps>;
-  } = {
-    1: OutlineHeading1,
-    2: OutlineHeading2,
-    3: OutlineHeading3,
-  };
 
   if (headings.length === 0) return emptyState ?? null;
 

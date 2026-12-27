@@ -70,7 +70,12 @@ export const SubIssueFilters = observer(function SubIssueFilters(props: TSubIssu
                 onChange={(e) => setFiltersSearchQuery(e.target.value)}
               />
               {filtersSearchQuery !== "" && (
-                <button type="button" className="grid place-items-center" onClick={() => setFiltersSearchQuery("")}>
+                <button
+                  aria-label={t("power_k.search_menu.clear_search")}
+                  type="button"
+                  className="grid place-items-center"
+                  onClick={() => setFiltersSearchQuery("")}
+                >
                   <CloseIcon className="text-tertiary" height={12} width={12} strokeWidth={2} />
                 </button>
               )}

@@ -14,6 +14,7 @@ import { EIssuesStoreType } from "@plane/types";
 import { EModalPosition, EModalWidth, ModalCore } from "@plane/ui";
 import { useCycle } from "@/hooks/store/use-cycle";
 import { useIssues } from "@/hooks/store/use-issues";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   isOpen: boolean;
@@ -22,6 +23,7 @@ type Props = {
 };
 
 export const TransferIssuesModal = observer(function TransferIssuesModal(props: Props) {
+  const { t } = useTranslation();
   const { isOpen, handleClose, cycleId } = props;
   // states
   const [query, setQuery] = useState("");
@@ -83,13 +85,14 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
             <TransferIcon className="w-5 fill-primary" />
             <h4 className="text-18 font-medium text-primary">Transfer work items</h4>
           </div>
-          <button onClick={handleClose}>
+          <button aria-label={t("close")} onClick={handleClose}>
             <CloseIcon className="h-4 w-4" />
           </button>
         </div>
         <div className="flex items-center gap-2 border-b border-subtle px-5 pb-3">
           <SearchIcon className="h-4 w-4 text-secondary" />
           <input
+            aria-label={t("search")}
             className="text-13 outline-none"
             placeholder="Search for a cycle..."
             onChange={(e) => setQuery(e.target.value)}

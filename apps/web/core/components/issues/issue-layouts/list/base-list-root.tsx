@@ -18,6 +18,7 @@ import { toggleListValue } from "@plane/utils";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useUserPermissions } from "@/hooks/store/user";
 // hooks
+import { useEpicGroupOptions } from "@/hooks/use-epic-group-options";
 import { useDisplayCustomPropertyValues } from "@/hooks/use-display-custom-property-values";
 import { useGroupIssuesDragNDrop } from "@/hooks/use-group-dragndrop";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
@@ -89,6 +90,8 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
   useLayoutEffect(() => {
     fetchIssues("init-loader", { canGroup: true, perPageCount: group_by ? 50 : 100 }, viewId);
   }, [fetchIssues, storeType, group_by, viewId]);
+
+  useEpicGroupOptions(group_by);
 
   const groupedIssueIds = issues?.groupedIssueIds as TGroupedIssues | undefined;
   useDisplayCustomPropertyValues(displayProperties, groupedIssueIds);

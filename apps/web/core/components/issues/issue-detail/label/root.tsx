@@ -17,7 +17,8 @@ import { useLabel } from "@/hooks/store/use-label";
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
 // ui
 // types
-import { LabelList, IssueLabelSelectRoot } from "./";
+import { LabelList } from "./label-list";
+import { IssueLabelSelectRoot } from "./select/root";
 // TODO: Fix this import statement, as core should not import from ee
 
 export type TIssueLabel = {

@@ -195,6 +195,21 @@
       "implements": "Implemente",
       "implemented_by": "Implemente edilen"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "{state} durumundaki {count, plural, one {# iş öğesi} other {# iş öğesi}} tarafından engelleniyor",
+        "mixed": "Tamamlanmamış {count, plural, one {# iş öğesi} other {# iş öğesi}} tarafından engelleniyor"
+      },
+      "completion_refused": {
+        "title": "İş öğesi engellendi",
+        "message": "Onu engelleyen iş öğeleri bitirilene kadar tamamlanamaz."
+      },
+      "circular": {
+        "title": "Döngüsel engelleme",
+        "message": "Bu ilişki, iş öğelerinin birbirini döngüsel olarak engellemesine neden olur."
+      },
+      "relation_failed": "İlişki eklenemedi. Lütfen tekrar deneyin."
+    },
     "copy_link": "İş öğesi bağlantısını kopyala",
     "delete": {
       "label": "İş öğesini sil",

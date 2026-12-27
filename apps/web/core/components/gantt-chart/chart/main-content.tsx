@@ -149,6 +149,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
     });
   };
 
+  // Resolve component bindings after the cyclic layout modules have initialized.
   const CHART_VIEW_COMPONENTS: {
     [key in TGanttViews]: React.FC;
   } = {

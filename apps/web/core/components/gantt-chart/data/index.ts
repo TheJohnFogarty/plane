@@ -72,14 +72,15 @@ export const datePreview = (date: Date, includeTime: boolean = false) => {
 };
 
 // context data
-export const VIEWS_LIST: ChartDataType[] = [
+type GanttViewDefinition = Omit<ChartDataType, "data"> & {
+  data: Pick<ChartDataType["data"], "approxFilterRange" | "dayWidth">;
+};
+
+export const VIEWS_LIST: GanttViewDefinition[] = [
   {
     key: "week",
     i18n_title: "common.week",
     data: {
-      startDate: new Date(),
-      currentDate: new Date(),
-      endDate: new Date(),
       approxFilterRange: 4, // it will preview week dates with weekends highlighted with 1 week limitations ex: title (Wed 1, Thu 2, Fri 3)
       dayWidth: 60,
     },
@@ -88,9 +89,6 @@ export const VIEWS_LIST: ChartDataType[] = [
     key: "month",
     i18n_title: "common.month",
     data: {
-      startDate: new Date(),
-      currentDate: new Date(),
-      endDate: new Date(),
       approxFilterRange: 6, // it will preview monthly all dates with weekends highlighted with no limitations ex: title (1, 2, 3)
       dayWidth: 20,
     },
@@ -99,14 +97,18 @@ export const VIEWS_LIST: ChartDataType[] = [
     key: "quarter",
     i18n_title: "common.quarter",
     data: {
-      startDate: new Date(),
-      currentDate: new Date(),
-      endDate: new Date(),
       approxFilterRange: 24, // it will preview week starting dates all months data and there is 3 months limitation for preview ex: title (2, 9, 16, 23, 30)
       dayWidth: 5,
     },
   },
 ];
 
-export const currentViewDataWithView = (view: TGanttViews = "month") =>
-  VIEWS_LIST.find((_viewData) => _viewData.key === view);
+export const currentViewDataWithView = (view: TGanttViews = "month"): ChartDataType | undefined => {
+  const definition = VIEWS_LIST.find((entry) => entry.key === view);
+  if (!definition) return undefined;
+  const today = new Date();
+  return {
+    ...definition,
+    data: { ...definition.data, startDate: new Date(today), currentDate: new Date(today), endDate: new Date(today) },
+  };
+};

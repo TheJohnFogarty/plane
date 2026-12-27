@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 // plane package imports
+import { useTranslation } from "@plane/i18n";
 import { ModalPortal, EPortalWidth, EPortalPosition } from "@plane/propel/portal";
 import type { ICycle, IModule, IProject } from "@plane/types";
 import { useAnalytics } from "@/hooks/store/use-analytics";
@@ -24,6 +25,7 @@ type Props = {
 };
 
 export const WorkItemsModal = observer(function WorkItemsModal(props: Props) {
+  const { t } = useTranslation();
   const { isOpen, onClose, projectDetails, moduleDetails, cycleDetails, isEpic } = props;
   const { updateIsEpic, isPeekView } = useAnalytics();
   const [fullScreen, setFullScreen] = useState(false);
@@ -39,6 +41,7 @@ export const WorkItemsModal = observer(function WorkItemsModal(props: Props) {
 
   return (
     <ModalPortal
+      aria-label={t("work_items")}
       isOpen={isOpen}
       onClose={handleClose}
       width={fullScreen ? EPortalWidth.FULL : EPortalWidth.THREE_QUARTER}

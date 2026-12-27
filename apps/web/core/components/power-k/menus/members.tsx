@@ -23,6 +23,7 @@ type Props = {
 
 export const PowerKMembersMenu = observer(function PowerKMembersMenu(props: Props) {
   const { handleSelect, heading, userIds, value } = props;
+  const valueMembership = new Set(value ?? []);
   // store hooks
   const { getUserDetails } = useMember();
 
@@ -43,7 +44,7 @@ export const PowerKMembersMenu = observer(function PowerKMembersMenu(props: Prop
                 className="shrink-0"
               />
             }
-            isSelected={value.includes(memberId)}
+            isSelected={valueMembership.has(memberId)}
             label={memberDetails?.display_name}
             onSelect={() => handleSelect(memberId)}
           />

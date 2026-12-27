@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import { ModuleIcon } from "@plane/propel/icons";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
-import { IssueActivityBlockComponent } from "./";
+import { IssueActivityBlockComponent } from "./helpers/activity-block";
 // icons
 
 type TIssueModuleActivity = { activityId: string; ends: "top" | "bottom" | undefined };

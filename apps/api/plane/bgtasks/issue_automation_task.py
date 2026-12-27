@@ -16,7 +16,9 @@ from django.utils import timezone
 # Module imports
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import Issue, Project, State
+from plane.db.models.state import StateGroup
 from plane.utils.exception_logger import log_exception
+from plane.utils.issue_blockers import open_blocker_relations
 
 
 @shared_task
@@ -121,8 +123,17 @@ def close_old_issues():
                 else:
                     close_state = project.default_state
 
+                # Blocked work items are never auto-closed into a completed state
+                blocked_ids = set()
+                if close_state and close_state.group == StateGroup.COMPLETED.value:
+                    blocked_ids = set(
+                        open_blocker_relations([issue.id for issue in issues]).values_list("issue_id", flat=True)
+                    )
+
                 issues_to_update = []
                 for issue in issues:
+                    if issue.id in blocked_ids:
+                        continue
                     issue.state = close_state
                     issues_to_update.append(issue)
 

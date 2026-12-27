@@ -28,6 +28,7 @@ from plane.db.models import (
     EstimatePoint,
     ProjectIssueType,
 )
+from plane.utils.issue_blockers import blocked_completion_error
 from plane.utils.content_validator import (
     validate_html_content,
     validate_binary_data,
@@ -125,6 +126,11 @@ class IssueSerializer(BaseSerializer):
             and not State.objects.filter(project_id=self.context.get("project_id"), pk=data.get("state").id).exists()
         ):
             raise serializers.ValidationError("State is not valid please pass a valid state_id")
+
+        # A work item cannot be completed while unfinished work items block it
+        blocked_error = blocked_completion_error(self.instance, data.get("state"))
+        if blocked_error:
+            raise serializers.ValidationError(blocked_error)
 
         # Check parent issue is from workspace as it can be cross workspace
         if (

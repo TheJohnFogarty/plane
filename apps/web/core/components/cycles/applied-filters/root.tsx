@@ -69,6 +69,7 @@ export const CycleAppliedFiltersList = observer(function CycleAppliedFiltersList
               )}
               {isEditingAllowed && (
                 <button
+                  aria-label={`${t("remove")}: ${filterKey}`}
                   type="button"
                   className="grid place-items-center text-tertiary hover:text-secondary"
                   onClick={() => handleRemoveFilter(filterKey, null)}

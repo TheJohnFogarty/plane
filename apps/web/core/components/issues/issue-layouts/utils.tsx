@@ -12,7 +12,7 @@ import scrollIntoView from "smooth-scroll-into-view-if-needed";
 import { EIconSize, ISSUE_PRIORITIES, STATE_GROUPS } from "@plane/constants";
 import { Logo } from "@plane/propel/emoji-icon-picker";
 import type { ISvgIcons } from "@plane/propel/icons";
-import { CycleGroupIcon, CycleIcon, ModuleIcon, PriorityIcon, StateGroupIcon } from "@plane/propel/icons";
+import { CycleGroupIcon, CycleIcon, EpicIcon, ModuleIcon, PriorityIcon, StateGroupIcon } from "@plane/propel/icons";
 import type {
   GroupByColumnTypes,
   IGroupByColumn,
@@ -40,6 +40,7 @@ import {
 } from "@/plane-web/components/issues/issue-layouts/utils";
 // store
 import { ISSUE_FILTER_DEFAULT_DATA } from "@/store/issue/helpers/base-issues.store";
+import { getProjectEpicGroupOptions } from "@/store/issue/helpers/epic-group-options";
 
 export const HIGHLIGHT_CLASS = "highlight";
 export const HIGHLIGHT_WITH_LINE = "highlight-with-line";
@@ -121,6 +122,7 @@ export const getGroupByColumns = ({
     project: getProjectColumns,
     cycle: getCycleColumns,
     module: getModuleColumns,
+    epic: getEpicColumns,
     state: getStateColumns,
     "state_detail.group": getStateGroupColumns,
     priority: getPriorityColumns,
@@ -212,6 +214,47 @@ const getModuleColumns = (): IGroupByColumn[] | undefined => {
     payload: {},
   });
   return modules;
+};
+
+const EPIC_COLUMN_ICON = <EpicIcon className="h-3.5 w-3.5" />;
+
+const getEpicColumn = (epic: { id: string; name: string }): IGroupByColumn => ({
+  id: epic.id,
+  name: epic.name,
+  icon: EPIC_COLUMN_ICON,
+  payload: { parent_id: epic.id, epic_id: epic.id },
+});
+
+const getEpicColumns = ({ projectId }: TGetColumns): IGroupByColumn[] => {
+  const currentProjectId = projectId ?? store.projectRoot.project.currentProjectDetails?.id;
+  const epics = getProjectEpicGroupOptions(currentProjectId) ?? [];
+  return [...epics.map(getEpicColumn), { id: "None", name: "None", icon: EPIC_COLUMN_ICON, payload: {} }];
+};
+
+/**
+ * Epic groups come from a separately fetched epic list. Add a column for any group the
+ * server returned that the list does not cover yet (still loading, or beyond its page),
+ * named from the parent summary on its work items, so no work item is ever hidden.
+ */
+export const withLoadedEpicColumns = (
+  columns: IGroupByColumn[],
+  groupedIssueIds: TGroupedIssues | TSubGroupedIssues | undefined,
+  getIssueById: (issueId: string) => Pick<TIssue, "parent_summary"> | undefined
+): IGroupByColumn[] => {
+  if (!groupedIssueIds) return columns;
+  const knownIds = new Set(columns.map((column) => column.id));
+  const missing: IGroupByColumn[] = [];
+  for (const groupId of Object.keys(groupedIssueIds)) {
+    if (knownIds.has(groupId)) continue;
+    const firstIssueId = getListGroupIssueIds(groupedIssueIds, groupId)?.[0];
+    const parent = firstIssueId ? getIssueById(firstIssueId)?.parent_summary : undefined;
+    if (!parent || parent.id !== groupId) continue;
+    missing.push(getEpicColumn(parent));
+  }
+  if (missing.length === 0) return columns;
+  const noneIndex = columns.findIndex((column) => column.id === "None");
+  if (noneIndex === -1) return [...columns, ...missing];
+  return [...columns.slice(0, noneIndex), ...missing, ...columns.slice(noneIndex)];
 };
 
 const getStateColumns = ({ projectId }: TGetColumns): IGroupByColumn[] | undefined => {
@@ -585,7 +628,15 @@ export const handleGroupDragDrop = async (
   };
 
   // update updatedIssue values based on the source and destination groupIds
-  if (source.groupId && destination.groupId && source.groupId !== destination.groupId && groupBy) {
+  // Epics cannot be nested under another Epic, so an Epic row never changes epic group
+  const isEpicRegroupBlocked = groupBy === "epic" && !!sourceIssue.is_epic;
+  if (
+    source.groupId &&
+    destination.groupId &&
+    source.groupId !== destination.groupId &&
+    groupBy &&
+    !isEpicRegroupBlocked
+  ) {
     const groupKey = ISSUE_FILTER_DEFAULT_DATA[groupBy];
     let groupValue: any = clone(sourceIssue[groupKey]);
 
@@ -601,6 +652,8 @@ export const handleGroupDragDrop = async (
     // keep track of updates on what was added and what was removed
     issueUpdates[groupKey] = { ADD: getGroupId(destination.groupId), REMOVE: getGroupId(source.groupId) };
     updatedIssue = { ...updatedIssue, [groupKey]: groupValue };
+    // the destination group is an Epic by definition, even when that Epic is not loaded locally
+    if (groupBy === "epic") updatedIssue = { ...updatedIssue, epic_id: groupValue };
   }
 
   // do the same for subgroup

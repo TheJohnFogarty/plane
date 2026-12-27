@@ -9,7 +9,7 @@ import { Type } from "lucide-react";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
-import { IssueActivityBlockComponent } from "./";
+import { IssueActivityBlockComponent } from "./helpers/activity-block";
 
 type TIssueNameActivity = { activityId: string; ends: "top" | "bottom" | undefined };
 

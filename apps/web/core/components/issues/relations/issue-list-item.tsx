@@ -87,7 +87,7 @@ export const RelationIssueListItem = observer(function RelationIssueListItem(pro
   const handleIssuePeekOverview = (workItem: TIssue) => {
     if (workItem.is_epic) {
       // open epics in new tab
-      window.open(workItemLink, "_blank");
+      window.open(workItemLink, "_blank", "noopener");
       return;
     }
     handleRedirection(workspaceSlug, workItem, isMobile);

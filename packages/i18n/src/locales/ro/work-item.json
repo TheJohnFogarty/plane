@@ -195,6 +195,21 @@
       "implements": "Implementează",
       "implemented_by": "Implementat de"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "Blocată de {count, plural, one {# activitate} few {# activități} other {# de activități}} cu starea {state}",
+        "mixed": "Blocată de {count, plural, one {# activitate nefinalizată} few {# activități nefinalizate} other {# de activități nefinalizate}}"
+      },
+      "completion_refused": {
+        "title": "Activitatea este blocată",
+        "message": "Nu poate fi finalizată până când activitățile care o blochează nu sunt terminate."
+      },
+      "circular": {
+        "title": "Blocare circulară",
+        "message": "Această relație ar face ca activitățile să se blocheze reciproc în cerc."
+      },
+      "relation_failed": "Relația nu a putut fi adăugată. Încercați din nou."
+    },
     "copy_link": "Copiază link-ul activității",
     "delete": {
       "label": "Șterge activitatea",

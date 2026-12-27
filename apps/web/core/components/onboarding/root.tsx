@@ -22,7 +22,9 @@ type Props = {
   invitations?: IWorkspaceMemberInvitation[];
 };
 
-export const OnboardingRoot = observer(function OnboardingRoot({ invitations = [] }: Props) {
+const EMPTY_INVITATIONS: IWorkspaceMemberInvitation[] = [];
+
+export const OnboardingRoot = observer(function OnboardingRoot({ invitations = EMPTY_INVITATIONS }: Props) {
   // store hooks
   const { data: user } = useUser();
   const { data: userProfile, updateUserProfile, finishUserOnboarding } = useUserProfile();

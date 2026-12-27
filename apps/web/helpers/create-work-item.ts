@@ -44,11 +44,12 @@ const createOnStore = async (params: TCreateWorkItemParams): Promise<TIssue | un
     })) as TIssue | undefined;
   }
 
+  const createPayload = { ...payload, property_values: params.issuePropertyValues };
   if (params.createIssue) {
-    return params.createIssue(payload.project_id, payload);
+    return params.createIssue(payload.project_id, createPayload);
   }
 
-  return store.issue.projectIssues.createIssue(workspaceSlug, payload.project_id, payload);
+  return store.issue.projectIssues.createIssue(workspaceSlug, payload.project_id, createPayload);
 };
 
 export const createWorkItem = async (params: TCreateWorkItemParams): Promise<TCreateWorkItemResult> => {
@@ -79,7 +80,8 @@ export const createWorkItem = async (params: TCreateWorkItemParams): Promise<TCr
     }
   }
 
-  if (issue.id && projectId) {
+  // Normal creates validate and persist properties in the initial transaction.
+  if (isDraft && issue.id && projectId) {
     sideEffects.push(
       params.handleCreateUpdatePropertyValues({
         issueId: issue.id,
@@ -89,6 +91,9 @@ export const createWorkItem = async (params: TCreateWorkItemParams): Promise<TCr
         isDraft,
       })
     );
+  }
+
+  if (issue.id && projectId) {
     sideEffects.push(
       params.handleCreateSubWorkItem({
         workspaceSlug,

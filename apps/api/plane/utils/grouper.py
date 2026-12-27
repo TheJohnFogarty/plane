@@ -8,6 +8,7 @@ from django.contrib.postgres.fields import ArrayField
 from django.db.models import (
     BooleanField,
     Case,
+    F,
     Q,
     QuerySet,
     OuterRef,
@@ -50,6 +51,7 @@ ISSUE_BOARD_FIELDS = [
     "sequence_id",
     "project_id",
     "parent_id",
+    "epic_id",
     "cycle_id",
     "sub_issues_count",
     "created_at",
@@ -94,6 +96,12 @@ def annotate_issue_relation_ids(queryset: QuerySet[Issue], skip: Optional[Iterab
                 )
             )
             .values("summary")[:1]
+        ),
+        # Parent id only when the parent is an Epic; drives group_by=epic_id.
+        "epic_id": Case(
+            When(parent__type__is_epic=True, then=F("parent_id")),
+            default=Value(None),
+            output_field=UUIDField(null=True),
         ),
     }
 
@@ -219,6 +227,12 @@ def issue_group_values(
 
     if field == "cycle_id":
         queryset = Cycle.objects.filter(workspace__slug=slug).values_list("id", flat=True)
+        if project_id:
+            return list(queryset.filter(project_id=project_id)) + ["None"]
+        return list(queryset) + ["None"]
+
+    if field == "epic_id":
+        queryset = Issue.issue_objects.filter(workspace__slug=slug, type__is_epic=True).values_list("id", flat=True)
         if project_id:
             return list(queryset.filter(project_id=project_id)) + ["None"]
         return list(queryset) + ["None"]

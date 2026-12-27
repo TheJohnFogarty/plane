@@ -4,11 +4,13 @@
  * See the LICENSE file for details.
  */
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { cn } from "../utils";
 import type { TTabNavigationItemProps } from "./tab-navigation-types";
 
 export function TabNavigationItem({ children, isActive, className }: TTabNavigationItemProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <div
       className={cn(
@@ -21,11 +23,11 @@ export function TabNavigationItem({ children, isActive, className }: TTabNavigat
         {isActive && (
           <motion.div
             className="absolute inset-0 -z-10 rounded-md bg-layer-transparent-active"
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
+            exit={shouldReduceMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
             transition={{
-              duration: 0.3,
+              duration: shouldReduceMotion ? 0 : 0.3,
               ease: [0.4, 0, 0.2, 1],
             }}
           />

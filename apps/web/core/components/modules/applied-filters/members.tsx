@@ -12,6 +12,7 @@ import { Avatar } from "@plane/ui";
 import { getFileURL } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   handleRemove: (val: string) => void;
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export const AppliedMembersFilters = observer(function AppliedMembersFilters(props: Props) {
+  const { t } = useTranslation();
   const { handleRemove, values, editable } = props;
   // store hooks
   const {
@@ -44,6 +46,7 @@ export const AppliedMembersFilters = observer(function AppliedMembersFilters(pro
             <span className="normal-case">{memberDetails.display_name}</span>
             {editable && (
               <button
+                aria-label={`${t("remove")}: ${memberDetails.display_name}`}
                 type="button"
                 className="grid place-items-center text-tertiary hover:text-secondary"
                 onClick={() => handleRemove(memberId)}

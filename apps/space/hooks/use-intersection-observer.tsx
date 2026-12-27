@@ -21,7 +21,9 @@ export const useIntersectionObserver = (
   rootMargin?: string
 ) => {
   const callbackRef = useRef(callback);
-  callbackRef.current = callback;
+  useEffect(() => {
+    callbackRef.current = callback;
+  }, [callback]);
 
   useEffect(() => {
     if (!elementRef) return;

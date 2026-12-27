@@ -20,8 +20,10 @@ import { FiltersDropdown } from "../issues/issue-layouts/filters";
 import { ViewFiltersSelection } from "./filters/filter-selection";
 import { ViewOrderByDropdown } from "./filters/order-by";
 import { IconButton } from "@plane/propel/icon-button";
+import { useTranslation } from "@plane/i18n";
 
 export const ViewListHeader = observer(function ViewListHeader() {
+  const { t } = useTranslation();
   // store hooks
   const { filters, updateFilters } = useProjectView();
   const {
@@ -75,6 +77,7 @@ export const ViewListHeader = observer(function ViewListHeader() {
         >
           <SearchIcon className="h-3.5 w-3.5" />
           <input
+            aria-label={t("search")}
             ref={inputRef}
             className="w-full max-w-[234px] border-none bg-transparent text-13 text-primary placeholder:text-placeholder focus:outline-none"
             placeholder="Search"
@@ -84,6 +87,7 @@ export const ViewListHeader = observer(function ViewListHeader() {
           />
           {showSearch && (
             <button
+              aria-label={t("close")}
               type="button"
               className="grid place-items-center"
               onClick={() => {

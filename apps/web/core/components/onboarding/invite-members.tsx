@@ -243,6 +243,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
         </div>
         {fields.length > 1 && (
           <button
+            aria-label={`${t("remove")}: ${email || index + 1}`}
             type="button"
             className="absolute right-0 hidden place-items-center self-center rounded-sm group-hover:grid"
             onClick={() => remove(index)}

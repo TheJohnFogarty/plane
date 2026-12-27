@@ -22,6 +22,7 @@ import { copyTextToClipboard, cn } from "@plane/utils";
 import { useGithubInstallationRepositories } from "@/plane-web/hooks/use-github-installation-repositories";
 import { EMPTY_GITHUB_BRANCHES } from "@/plane-web/hooks/use-issue-github-development";
 import { IssueGithubService } from "@/services/issue";
+import { ConnectCodeBranchPicker } from "./branch-picker";
 import { CreatePullRequestForm } from "./create-pull-request-form";
 import { ConnectCodeRepositoryPicker, type TConnectCodePickerRepository } from "./repository-picker";
 
@@ -457,7 +458,7 @@ export function ConnectCodeModal(props: Props) {
   };
 
   const checkoutCommand =
-    created?.checkout_command || (created ? `git fetch origin ${created.name} && git checkout ${created.name}` : "");
+    created?.checkout_command || (created ? `git fetch origin ${created.name}; git checkout ${created.name}` : "");
 
   const showSuccess = Boolean(created || linkedPr);
   const title = linkedPr
@@ -647,35 +648,29 @@ export function ConnectCodeModal(props: Props) {
 
             {mode === "create_branch" ? (
               <>
-                <div>
-                  <label htmlFor={`connect-code-base-branch-${issueId}`} className="text-sm mb-1 block text-secondary">
-                    Base branch
-                  </label>
-                  {isBranchesLoading ? (
+                {isBranchesLoading ? (
+                  <div>
+                    <p className="text-sm mb-1 text-secondary">Base branch</p>
                     <div className="h-9 animate-pulse rounded bg-surface-2" />
-                  ) : branchesError ? (
-                    <div className="flex items-center justify-between gap-3 rounded border border-danger-subtle bg-danger-subtle px-3 py-2">
-                      <p className="text-12 text-danger-primary">Could not load branches from GitHub.</p>
-                      <Button variant="secondary" size="sm" onClick={() => void retryBranches()}>
-                        Retry
-                      </Button>
-                    </div>
-                  ) : (
-                    <select
-                      id={`connect-code-base-branch-${issueId}`}
-                      className="text-sm focus:ring-accent-primary w-full rounded border border-subtle bg-surface-1 px-2 py-1.5 text-primary focus:ring-1 focus:outline-none"
-                      value={remoteBranches?.branches?.some((b) => b.name === baseBranch) ? baseBranch : ""}
-                      onChange={(e) => setBaseBranch(e.target.value)}
-                    >
-                      <option value="">Select a base branch</option>
-                      {(remoteBranches?.branches || []).map((branch) => (
-                        <option key={branch.name} value={branch.name}>
-                          {branch.name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
+                  </div>
+                ) : branchesError ? (
+                  <div className="flex items-center justify-between gap-3 rounded border border-danger-subtle bg-danger-subtle px-3 py-2">
+                    <p className="text-12 text-danger-primary">Could not load branches from GitHub.</p>
+                    <Button variant="secondary" size="sm" onClick={() => void retryBranches()}>
+                      Retry
+                    </Button>
+                  </div>
+                ) : (
+                  <ConnectCodeBranchPicker
+                    id={`connect-code-base-branch-${issueId}`}
+                    label="Base branch"
+                    value={baseBranch}
+                    branches={remoteBranches?.branches}
+                    onChange={setBaseBranch}
+                    truncated={remoteBranches?.truncated}
+                    placeholder="Select a base branch"
+                  />
+                )}
                 <div>
                   <label htmlFor={`connect-code-branch-name-${issueId}`} className="text-sm mb-1 block text-secondary">
                     Branch name
@@ -692,40 +687,28 @@ export function ConnectCodeModal(props: Props) {
 
             {mode === "link_branch" ? (
               <>
-                <div>
-                  <label
-                    htmlFor={`connect-code-remote-branch-${issueId}`}
-                    className="text-sm mb-1 block text-secondary"
-                  >
-                    Branch
-                  </label>
-                  {isBranchesLoading ? (
+                {isBranchesLoading ? (
+                  <div>
+                    <p className="text-sm mb-1 text-secondary">Branch</p>
                     <div className="h-9 animate-pulse rounded bg-surface-2" />
-                  ) : branchesError ? (
-                    <div className="flex items-center justify-between gap-3 rounded border border-danger-subtle bg-danger-subtle px-3 py-2">
-                      <p className="text-12 text-danger-primary">Could not load branches from GitHub.</p>
-                      <Button variant="secondary" size="sm" onClick={() => void retryBranches()}>
-                        Retry
-                      </Button>
-                    </div>
-                  ) : (
-                    <select
-                      id={`connect-code-remote-branch-${issueId}`}
-                      className="text-sm focus:ring-accent-primary w-full rounded border border-subtle bg-surface-1 px-2 py-1.5 text-primary focus:ring-1 focus:outline-none"
-                      value={remoteBranches?.branches?.some((b) => b.name === branchName) ? branchName : ""}
-                      onChange={(e) => {
-                        if (e.target.value) setBranchName(e.target.value);
-                      }}
-                    >
-                      <option value="">Select a branch</option>
-                      {(remoteBranches?.branches || []).map((branch) => (
-                        <option key={branch.name} value={branch.name}>
-                          {branch.name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
+                  </div>
+                ) : branchesError ? (
+                  <div className="flex items-center justify-between gap-3 rounded border border-danger-subtle bg-danger-subtle px-3 py-2">
+                    <p className="text-12 text-danger-primary">Could not load branches from GitHub.</p>
+                    <Button variant="secondary" size="sm" onClick={() => void retryBranches()}>
+                      Retry
+                    </Button>
+                  </div>
+                ) : (
+                  <ConnectCodeBranchPicker
+                    id={`connect-code-remote-branch-${issueId}`}
+                    label="Branch"
+                    value={branchName}
+                    branches={remoteBranches?.branches}
+                    onChange={setBranchName}
+                    truncated={remoteBranches?.truncated}
+                  />
+                )}
                 <div>
                   <label
                     htmlFor={`connect-code-manual-branch-${issueId}`}
@@ -794,6 +777,7 @@ export function ConnectCodeModal(props: Props) {
               <CreatePullRequestForm
                 issueId={issueId}
                 branches={compareBranches}
+                truncated={remoteBranches?.truncated}
                 isBranchesLoading={isBranchesLoading}
                 branchesError={Boolean(branchesError)}
                 onRetryBranches={() => {

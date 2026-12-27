@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@plane/propel/button";
@@ -81,9 +81,12 @@ export const AutomationFormModal = observer(function AutomationFormModal(props: 
   const onCloseRef = useRef(onClose);
   const automationRef = useRef(automation);
   const tRef = useRef(t);
-  onCloseRef.current = onClose;
-  automationRef.current = automation;
-  tRef.current = t;
+
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose;
+    automationRef.current = automation;
+    tRef.current = t;
+  }, [onClose, automation, t]);
 
   useEffect(() => {
     if (!isOpen) return;

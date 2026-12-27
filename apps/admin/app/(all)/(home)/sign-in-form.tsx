@@ -76,11 +76,17 @@ export function InstanceSignInForm() {
 
   useEffect(() => {
     if (csrfToken !== undefined) return;
-    const loadCsrfToken = async () => {
-      const data = await authService.requestCSRFToken();
-      if (data?.csrf_token) setCsrfToken(data.csrf_token);
-    };
-    void loadCsrfToken();
+    const controller = new AbortController();
+    void authService
+      .requestCSRFToken()
+      .then((data) => {
+        if (!controller.signal.aborted && data?.csrf_token) setCsrfToken(data.csrf_token);
+        return undefined;
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error("Failed to request CSRF token", error);
+      });
+    return () => controller.abort();
   }, [csrfToken]);
 
   const errorData: TError = useMemo(() => {
@@ -140,7 +146,7 @@ export function InstanceSignInForm() {
                 )}
               </>
             )}
-            <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
+            <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken ?? ""} />
 
             <div className="w-full space-y-1">
               <label className="text-13 font-medium text-tertiary" htmlFor="email">
@@ -178,6 +184,7 @@ export function InstanceSignInForm() {
                 />
                 {showPassword ? (
                   <button
+                    aria-label="Hide password"
                     type="button"
                     className="absolute top-3.5 right-3 flex items-center justify-center text-placeholder"
                     onClick={() => setShowPassword(false)}
@@ -186,6 +193,7 @@ export function InstanceSignInForm() {
                   </button>
                 ) : (
                   <button
+                    aria-label="Show password"
                     type="button"
                     className="absolute top-3.5 right-3 flex items-center justify-center text-placeholder"
                     onClick={() => setShowPassword(true)}

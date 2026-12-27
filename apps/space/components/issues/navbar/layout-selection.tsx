@@ -55,6 +55,7 @@ export const IssuesLayoutSelection = observer(function IssuesLayoutSelection(pro
         return (
           <Tooltip key={layout.key} tooltipContent={t(layout.titleTranslationKey)}>
             <button
+              aria-label={t(layout.titleTranslationKey)}
               type="button"
               className={`group grid h-[22px] w-7 place-items-center overflow-hidden rounded-sm bg-layer-transparent transition-all hover:bg-layer-transparent-hover ${
                 activeLayout == layout.key ? "bg-layer-transparent-active hover:bg-layer-transparent-selected" : ""

@@ -77,6 +77,9 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
 
   const customActionButton = (
     <button
+      aria-label={issue.name}
+      aria-haspopup="menu"
+      aria-expanded={isMenuActive}
       type="button"
       ref={menuActionRef}
       className={`flex h-full w-full cursor-pointer items-center rounded-sm p-1 text-placeholder hover:bg-layer-1 ${

@@ -194,6 +194,7 @@ export function InstanceGithubConfigForm(props: Props) {
         <>
           We will auto-generate this. Paste this into the <CodeBlock darkerShade>Authorized origin URL</CodeBlock> field{" "}
           <a
+            aria-label="GitHub OAuth application settings"
             tabIndex={-1}
             href="https://github.com/settings/applications/new"
             target="_blank"
@@ -217,6 +218,7 @@ export function InstanceGithubConfigForm(props: Props) {
           We will auto-generate this. Paste this into your <CodeBlock darkerShade>Authorized Callback URI</CodeBlock>{" "}
           field{" "}
           <a
+            aria-label="GitHub App settings"
             tabIndex={-1}
             href="https://github.com/settings/apps"
             target="_blank"

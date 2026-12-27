@@ -29,6 +29,7 @@ from plane.db.models import (
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.issue_relation_mapper import get_actual_relation, get_inverse_relation
 from plane.utils.host import base_host
+from plane.utils.issue_blockers import BLOCKED_BY, CIRCULAR_BLOCKER_CODE, circular_blocker_ids
 
 
 class IssueRelationViewSet(BaseViewSet):
@@ -132,6 +133,19 @@ class IssueRelationViewSet(BaseViewSet):
                 pk__in=issues,
             ).values_list("id", flat=True)
         )
+
+        # Blockers must not form a loop, otherwise none of the work items could ever be completed
+        if get_actual_relation(relation_type) == BLOCKED_BY:
+            circular = circular_blocker_ids(issue_id, issues, issue_is_blocker=relation_type == "blocking")
+            if circular:
+                return Response(
+                    {
+                        "error": "This relation would make work items block each other in a loop.",
+                        "code": CIRCULAR_BLOCKER_CODE,
+                        "issues": circular,
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         issue_relation = IssueRelation.objects.bulk_create(
             [

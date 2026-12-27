@@ -46,6 +46,7 @@ export function InstanceAIForm(props: IInstanceAIForm) {
         <>
           Choose an OpenAI engine.{" "}
           <a
+            aria-label="Learn more about OpenAI models"
             href="https://platform.openai.com/docs/models/overview"
             target="_blank"
             className="text-accent-primary hover:underline"
@@ -67,6 +68,7 @@ export function InstanceAIForm(props: IInstanceAIForm) {
         <>
           You will find your API key{" "}
           <a
+            aria-label="OpenAI API keys"
             href="https://platform.openai.com/api-keys"
             target="_blank"
             className="text-accent-primary hover:underline"

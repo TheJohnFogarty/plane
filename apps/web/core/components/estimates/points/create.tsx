@@ -196,6 +196,7 @@ export const EstimatePointCreate = observer(function EstimatePointCreate(props: 
         </button>
       )}
       <button
+        aria-label={t("close")}
         type="button"
         className="relative flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded-xs transition-colors hover:bg-layer-1"
         onClick={handleClose}

@@ -9,6 +9,7 @@ import { ArrowUp, Paperclip } from "lucide-react";
 // constants
 import type { ToolbarMenuItem } from "@plane/editor";
 import { IMAGE_ITEM } from "@plane/editor";
+import { useTranslation } from "@plane/i18n";
 
 type LiteToolbarProps = {
   onSubmit: (e: React.KeyboardEvent<HTMLDivElement> | React.MouseEvent<HTMLButtonElement>) => void;
@@ -18,9 +19,11 @@ type LiteToolbarProps = {
 };
 
 export function LiteToolbar({ onSubmit, isSubmitting, isEmpty, executeCommand }: LiteToolbarProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-2 pb-1">
       <button
+        aria-label={t("attachment.add")}
         onClick={() => executeCommand(IMAGE_ITEM)}
         type="button"
         className="p-1 text-tertiary transition-colors hover:text-secondary"
@@ -28,6 +31,7 @@ export function LiteToolbar({ onSubmit, isSubmitting, isEmpty, executeCommand }:
         <Paperclip className="size-3" />
       </button>
       <button
+        aria-label={t("submit")}
         type="button"
         onClick={(e) => onSubmit(e)}
         disabled={isEmpty || isSubmitting}

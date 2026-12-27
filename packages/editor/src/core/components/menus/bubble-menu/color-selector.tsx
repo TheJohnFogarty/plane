@@ -75,12 +75,14 @@ export function BubbleMenuColorSelector(props: Props) {
                 style={{
                   backgroundColor: color.textColor,
                 }}
+                aria-label={`Text color: ${color.label}`}
                 onClick={() => TextColorItem(editor).command({ color: color.key })}
               />
             ))}
             <button
               type="button"
               className="grid size-6 flex-shrink-0 place-items-center rounded-sm border-[0.5px] border-strong-1 text-tertiary transition-colors hover:bg-layer-1"
+              aria-label="Reset text color"
               onClick={() => TextColorItem(editor).command({ color: undefined })}
             >
               <Ban className="size-4" />
@@ -98,12 +100,14 @@ export function BubbleMenuColorSelector(props: Props) {
                 style={{
                   backgroundColor: color.backgroundColor,
                 }}
+                aria-label={`Background color: ${color.label}`}
                 onClick={() => BackgroundColorItem(editor).command({ color: color.key })}
               />
             ))}
             <button
               type="button"
               className="grid size-6 flex-shrink-0 place-items-center rounded-sm border-[0.5px] border-strong-1 text-tertiary transition-colors hover:bg-layer-1"
+              aria-label="Reset background color"
               onClick={() => BackgroundColorItem(editor).command({ color: undefined })}
             >
               <Ban className="size-4" />

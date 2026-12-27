@@ -10,7 +10,7 @@ import type {
   TIssueGithubBranch,
   TIssueGithubDevelopment,
   TIssueGithubPullRequest,
-  TIssueGithubRemoteBranch,
+  TIssueGithubRemoteBranches,
   TIssueGithubRemotePullRequest,
 } from "@plane/types";
 import { APIService } from "@/services/api.service";
@@ -62,7 +62,7 @@ export class IssueGithubService extends APIService {
     issueId: string,
     repositoryId: string,
     q?: string
-  ): Promise<{ branches: TIssueGithubRemoteBranch[] }> {
+  ): Promise<TIssueGithubRemoteBranches> {
     return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${issueId}/github/`, {
       params: {
         list: "branches",

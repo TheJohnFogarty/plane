@@ -91,6 +91,11 @@ export const SidebarWorkspaceMenuHeader = observer(function SidebarWorkspaceMenu
         )}
       </CustomMenu>
       <Disclosure.Button
+        aria-label={t(
+          isWorkspaceMenuOpen
+            ? "aria_labels.projects_sidebar.close_workspace_menu"
+            : "aria_labels.projects_sidebar.open_workspace_menu"
+        )}
         as="button"
         className="group/workspace-button sticky top-0 z-10 flex items-center justify-between gap-1 rounded-sm px-0.5 py-1.5 text-11 font-semibold text-placeholder hover:bg-surface-2"
         onClick={() => toggleWorkspaceMenu(!isWorkspaceMenuOpen)}

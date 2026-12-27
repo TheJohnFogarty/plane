@@ -107,6 +107,8 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
 
                 return (
                   <button
+                    type="button"
+                    aria-pressed={isSelected}
                     key={role.id}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -125,11 +127,12 @@ export const RoleSetupStep = observer(function RoleSetupStep({ handleStepChange 
                     </div>
                     {isSelected && (
                       <>
-                        <button
+                        <span
+                          aria-hidden="true"
                           className={`border-blue-500 flex size-4 items-center justify-center rounded-sm border-2 bg-accent-primary`}
                         >
                           <CheckIcon className="h-3 w-3 text-on-color" />
-                        </button>
+                        </span>
                       </>
                     )}
                   </button>

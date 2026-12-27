@@ -26,6 +26,7 @@ type Props = {
 
 export const FilterMentions = observer(function FilterMentions(props: Props) {
   const { appliedFilters, handleUpdate, memberIds, searchQuery } = props;
+  const appliedFiltersMembership = new Set(appliedFilters ?? []);
   // states
   const [itemsToRender, setItemsToRender] = useState(5);
   const [previewEnabled, setPreviewEnabled] = useState(true);
@@ -73,7 +74,7 @@ export const FilterMentions = observer(function FilterMentions(props: Props) {
                   return (
                     <FilterOption
                       key={`mentions-${member.id}`}
-                      isChecked={Boolean(appliedFilters?.includes(member.id))}
+                      isChecked={Boolean(appliedFiltersMembership.has(member.id))}
                       onClick={() => handleUpdate(member.id)}
                       icon={
                         <Avatar

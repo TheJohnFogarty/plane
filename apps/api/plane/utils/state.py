@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from plane.db.models import DraftIssue, Issue, State
 from plane.db.models.state import StateGroup
+from plane.utils.issue_blockers import is_completing, open_blocker_relations
 
 
 class StateDeleteError(Exception):
@@ -42,6 +43,15 @@ def _state_has_work_items(state_id):
 
 
 def _reassign_work_items(source, fallback):
+    # Moving work items into a completed state must not complete blocked ones
+    if is_completing(source, fallback):
+        moving = Issue.objects.filter(state=source).values_list("id", flat=True)
+        if open_blocker_relations(moving).exists():
+            raise StateDeleteError(
+                "Some work items in this state are blocked by unfinished work items "
+                "and cannot be moved to a completed state"
+            )
+
     now = timezone.now()
     updates = {"state": fallback, "updated_at": now}
     if fallback.group == StateGroup.COMPLETED.value:

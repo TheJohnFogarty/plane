@@ -195,6 +195,21 @@
       "implements": "実装",
       "implemented_by": "実装元"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "ステータスが{state}の{count, plural, one {#件の作業項目} other {#件の作業項目}}にブロックされています",
+        "mixed": "{count, plural, one {#件の未完了の作業項目} other {#件の未完了の作業項目}}にブロックされています"
+      },
+      "completion_refused": {
+        "title": "作業項目はブロックされています",
+        "message": "ブロックしている作業項目が完了するまで、完了にできません。"
+      },
+      "circular": {
+        "title": "循環ブロック",
+        "message": "この関連を追加すると、作業項目が互いにブロックし合う循環が発生します。"
+      },
+      "relation_failed": "関連を追加できませんでした。もう一度お試しください。"
+    },
     "copy_link": "作業項目のリンクをコピー",
     "delete": {
       "label": "作業項目を削除",

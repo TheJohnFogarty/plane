@@ -39,6 +39,7 @@ const workspaceService = new WorkspaceService();
 function UserInvitationsPage() {
   // states
   const [invitationsRespond, setInvitationsRespond] = useState<string[]>([]);
+  const invitationsRespondMembership = new Set(invitationsRespond ?? []);
   const [isJoiningWorkspaces, setIsJoiningWorkspaces] = useState(false);
   // router
   const router = useAppRouter();
@@ -127,7 +128,7 @@ function UserInvitationsPage() {
                 <h4 className="text-20 font-semibold">{t("join_a_workspace")}</h4>
                 <div className="max-h-[37vh] space-y-4 overflow-y-auto md:w-3/5">
                   {invitations.map((invitation) => {
-                    const isSelected = invitationsRespond.includes(invitation.id);
+                    const isSelected = invitationsRespondMembership.has(invitation.id);
 
                     return (
                       <button

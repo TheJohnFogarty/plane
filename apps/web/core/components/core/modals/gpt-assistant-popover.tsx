@@ -5,7 +5,7 @@
  */
 
 import type { Ref } from "react";
-import React, { useEffect, useState, useRef, Fragment } from "react";
+import React, { useLayoutEffect, useEffect, useState, useRef, Fragment } from "react";
 import type { Placement } from "@popperjs/core";
 import { Controller, useForm } from "react-hook-form"; // services
 import { usePopper } from "react-popper";
@@ -88,7 +88,10 @@ export function GptAssistantPopover(props: Props) {
     reset();
   };
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   const handleServiceError = (err: any) => {
     const error = err?.data?.error;
@@ -141,7 +144,10 @@ export function GptAssistantPopover(props: Props) {
     await callAIService(formData);
   };
   const handleAIResponseRef = useRef(handleAIResponse);
-  handleAIResponseRef.current = handleAIResponse;
+
+  useLayoutEffect(() => {
+    handleAIResponseRef.current = handleAIResponse;
+  });
 
   useEffect(() => {
     editorRef.current?.setEditorValue(prompt || "");

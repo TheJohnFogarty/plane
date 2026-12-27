@@ -40,6 +40,7 @@ export const FilterMember = observer(function FilterMember(props: Props) {
   const [previewEnabled, setPreviewEnabled] = useState(true);
   // derived values
   const filterValue = inboxFilters?.[filterKey] || EMPTY_MEMBER_FILTERS;
+  const filterValueMembership = new Set(filterValue ?? []);
   const appliedFiltersCount = filterValue?.length ?? 0;
 
   const sortedOptions = useMemo(() => {
@@ -83,7 +84,7 @@ export const FilterMember = observer(function FilterMember(props: Props) {
                   return (
                     <FilterOption
                       key={`members-${member.id}`}
-                      isChecked={Boolean(filterValue?.includes(member.id))}
+                      isChecked={Boolean(filterValueMembership.has(member.id))}
                       onClick={() => handleInboxIssueFilters(filterKey, handleFilterValue(member.id))}
                       icon={
                         <Avatar

@@ -369,7 +369,7 @@ const activityDetails: {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              {activity.new_value}
             </a>
             {showIssue && (
               <>
@@ -389,7 +389,7 @@ const activityDetails: {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              {activity.old_value}
             </a>
             {showIssue && (
               <>
@@ -409,7 +409,7 @@ const activityDetails: {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              {activity.old_value}
             </a>
             {showIssue && (
               <>

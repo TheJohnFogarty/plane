@@ -19,6 +19,7 @@ export function FilterHeader({ title, isPreviewEnabled, handleIsPreviewEnabled }
     <div className="sticky top-0 flex items-center justify-between gap-2">
       <div className="grow truncate text-11 font-medium text-tertiary">{title}</div>
       <button
+        aria-label={`${isPreviewEnabled ? "Collapse" : "Expand"} ${title} filters`}
         type="button"
         className="grid h-5 w-5 shrink-0 place-items-center rounded-sm hover:bg-layer-transparent-hover"
         onClick={handleIsPreviewEnabled}

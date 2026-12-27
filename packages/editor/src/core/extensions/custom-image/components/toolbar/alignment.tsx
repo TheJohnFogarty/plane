@@ -42,6 +42,8 @@ export function ImageAlignmentAction(props: Props) {
         <button
           type="button"
           className="flex h-full items-center gap-1 text-white/60 transition-colors hover:text-white"
+          aria-label="Image alignment"
+          aria-expanded={isDropdownOpen}
           onClick={() => updateDropdownOpen(!isDropdownOpen)}
         >
           {activeAlignmentDetails && <activeAlignmentDetails.icon className="size-3 flex-shrink-0" />}
@@ -53,6 +55,7 @@ export function ImageAlignmentAction(props: Props) {
           {IMAGE_ALIGNMENT_OPTIONS.map((option) => (
             <Tooltip disabled={isTouchDevice} key={option.value} tooltipContent={option.label}>
               <button
+                aria-label={option.label}
                 type="button"
                 className="grid h-full flex-shrink-0 place-items-center text-white/60 transition-colors hover:text-white"
                 onClick={() => {

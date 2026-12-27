@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
@@ -43,7 +43,7 @@ function WorkspaceJoinPage() {
 
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasAutoJoined, setHasAutoJoined] = useState(false);
+  const hasAutoJoined = useRef(false);
 
   const { data: inviteLinkDetail, error } = useSWR(
     slug && code ? WORKSPACE_INVITE_LINK(slug.toString(), code.toString()) : null,
@@ -72,48 +72,49 @@ function WorkspaceJoinPage() {
 
   // Auto-join when an authenticated user lands on a valid invite link
   useEffect(() => {
-    if (!currentUser?.id || !inviteLinkDetail || hasAutoJoined || isSubmitting || error) return;
-    setHasAutoJoined(true);
+    if (!currentUser?.id || !inviteLinkDetail || hasAutoJoined.current || isSubmitting || error) return;
+    hasAutoJoined.current = true;
     void handleJoin();
-  }, [currentUser?.id, inviteLinkDetail, hasAutoJoined, error, isSubmitting, handleJoin]);
+  }, [currentUser?.id, inviteLinkDetail, error, isSubmitting, handleJoin]);
 
   const handleClaim = async () => {
     if (!slug || !code || !email.trim() || !joinPath) return;
     setIsSubmitting(true);
-    const normalizedEmail = email.trim().toLowerCase();
-    let invitationId = "";
     try {
-      const invitation = await workspaceService.claimWorkspaceInviteLink(
-        slug.toString(),
-        code.toString(),
-        normalizedEmail
-      );
-      invitationId = invitation.id;
-    } catch (err: unknown) {
-      // Claim is best-effort: signup can still unlock via invite_code on the auth adapter.
-      const errorData = err as { error?: string };
-      if (errorData?.error?.toLowerCase().includes("already a member")) {
-        setToast({
-          type: TOAST_TYPE.ERROR,
-          title: "Error!",
-          message: errorData.error,
-        });
-        setIsSubmitting(false);
-        return;
+      const normalizedEmail = email.trim().toLowerCase();
+      let invitationId = "";
+      try {
+        const invitation = await workspaceService.claimWorkspaceInviteLink(
+          slug.toString(),
+          code.toString(),
+          normalizedEmail
+        );
+        invitationId = invitation.id;
+      } catch (err: unknown) {
+        // Claim is best-effort: signup can still unlock via invite_code on the auth adapter.
+        const errorData = err as { error?: string };
+        if (errorData?.error?.toLowerCase().includes("already a member")) {
+          setToast({
+            type: TOAST_TYPE.ERROR,
+            title: "Error!",
+            message: errorData.error,
+          });
+          return;
+        }
       }
+      const workspaceSlug = slug.toString();
+      const signupParams = new URLSearchParams({
+        email: normalizedEmail,
+        slug: workspaceSlug,
+        invite_code: code.toString(),
+        workspace_slug: workspaceSlug,
+        next_path: joinPath,
+      });
+      if (invitationId) signupParams.set("invitation_id", invitationId);
+      router.push(`/sign-up/?${signupParams.toString()}`);
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const workspaceSlug = slug.toString();
-    const signupParams = new URLSearchParams({
-      email: normalizedEmail,
-      slug: workspaceSlug,
-      invite_code: code.toString(),
-      workspace_slug: workspaceSlug,
-      next_path: joinPath,
-    });
-    if (invitationId) signupParams.set("invitation_id", invitationId);
-    router.push(`/sign-up/?${signupParams.toString()}`);
-    setIsSubmitting(false);
   };
 
   const roleLabel = inviteLinkDetail ? ROLE_LABELS[inviteLinkDetail.role as number] || "Member" : "Member";

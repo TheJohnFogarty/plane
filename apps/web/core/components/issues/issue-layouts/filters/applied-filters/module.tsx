@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 // hooks
 import { CloseIcon, ModuleIcon } from "@plane/propel/icons";
 import { useModule } from "@/hooks/store/use-module";
+import { useTranslation } from "@plane/i18n";
 // ui
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export const AppliedModuleFilters = observer(function AppliedModuleFilters(props: Props) {
+  const { t } = useTranslation();
   const { handleRemove, values, editable } = props;
   // store hooks
   const { getModuleById } = useModule();
@@ -34,6 +36,7 @@ export const AppliedModuleFilters = observer(function AppliedModuleFilters(props
             <span className="truncate normal-case">{moduleDetails.name}</span>
             {editable && (
               <button
+                aria-label={`${t("remove")}: ${moduleDetails.name}`}
                 type="button"
                 className="grid place-items-center text-tertiary hover:text-secondary"
                 onClick={() => handleRemove(moduleId)}

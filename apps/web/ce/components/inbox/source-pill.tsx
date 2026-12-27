@@ -4,16 +4,13 @@
  * See the LICENSE file for details.
  */
 
+import { isIntakeFormSource } from "./source";
 import { useTranslation } from "@plane/i18n";
-import { EInboxIssueSource } from "@plane/types";
+import type { EInboxIssueSource } from "@plane/types";
 
 export type TInboxSourcePill = {
   source: EInboxIssueSource;
 };
-
-export function isIntakeFormSource(source?: EInboxIssueSource) {
-  return source === EInboxIssueSource.FORM || source === EInboxIssueSource.FORMS;
-}
 
 export function InboxSourcePill(props: TInboxSourcePill) {
   const { source } = props;

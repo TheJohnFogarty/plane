@@ -97,6 +97,7 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
           </div>
           <div className="flex flex-shrink-0 items-center">
             <button
+              aria-label={t("common.back")}
               type="button"
               onClick={() => handleNavigation("prev")}
               className={cn("grid size-6 place-items-center rounded-sm text-secondary transition-colors outline-none", {
@@ -108,6 +109,7 @@ export const DescriptionVersionsModal = observer(function DescriptionVersionsMod
               <ChevronLeftIcon className="size-4" />
             </button>
             <button
+              aria-label={t("common.next")}
               type="button"
               onClick={() => handleNavigation("next")}
               className={cn("grid size-6 place-items-center rounded-sm text-secondary transition-colors outline-none", {

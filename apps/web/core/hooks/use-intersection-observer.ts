@@ -5,7 +5,7 @@
  */
 
 import type { RefObject } from "react";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useEffect, useRef } from "react";
 
 export type UseIntersectionObserverProps = {
   containerRef: RefObject<HTMLDivElement | null> | undefined;
@@ -21,7 +21,10 @@ export const useIntersectionObserver = (
   rootMargin?: string
 ) => {
   const callbackRef = useRef(callback);
-  callbackRef.current = callback;
+
+  useLayoutEffect(() => {
+    callbackRef.current = callback;
+  }, [callback]);
 
   useEffect(() => {
     if (elementRef) {

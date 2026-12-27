@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { STATE_GROUPS } from "@plane/constants";
@@ -29,6 +29,7 @@ type TGroupList = {
 };
 
 export const GroupList = observer(function GroupList(props: TGroupList) {
+  const groupNameId = useId();
   const {
     groups,
     groupedStates,
@@ -109,10 +110,11 @@ export const GroupList = observer(function GroupList(props: TGroupList) {
       {isEditable && (
         <div className="flex flex-col gap-2 rounded-md border border-[var(--rail-ink)]/10 bg-[var(--rail-page)] p-3 sm:flex-row sm:items-end">
           <div className="flex-1 space-y-1">
-            <label className="text-12 font-medium text-[var(--rail-ink)]/70">
+            <label htmlFor={groupNameId} className="text-12 font-medium text-[var(--rail-ink)]/70">
               {t("project_settings.states.add_group")}
             </label>
             <input
+              id={groupNameId}
               type="text"
               value={newGroupName}
               onChange={(e) => setNewGroupName(e.target.value)}
@@ -122,21 +124,21 @@ export const GroupList = observer(function GroupList(props: TGroupList) {
             />
           </div>
           <div className="w-full space-y-1 sm:w-44">
-            <label className="text-12 font-medium text-[var(--rail-ink)]/70">
+            <label className="block text-12 font-medium text-[var(--rail-ink)]/70">
               {t("project_settings.states.category")}
+              <CustomSelect
+                value={newGroupCategory}
+                label={STATE_GROUPS[newGroupCategory].label}
+                onChange={(val: TStateGroups) => setNewGroupCategory(val)}
+                buttonClassName="w-full"
+              >
+                {Object.values(STATE_GROUPS).map((g) => (
+                  <CustomSelect.Option key={g.key} value={g.key}>
+                    {g.label}
+                  </CustomSelect.Option>
+                ))}
+              </CustomSelect>
             </label>
-            <CustomSelect
-              value={newGroupCategory}
-              label={STATE_GROUPS[newGroupCategory].label}
-              onChange={(val: TStateGroups) => setNewGroupCategory(val)}
-              buttonClassName="w-full"
-            >
-              {Object.values(STATE_GROUPS).map((g) => (
-                <CustomSelect.Option key={g.key} value={g.key}>
-                  {g.label}
-                </CustomSelect.Option>
-              ))}
-            </CustomSelect>
           </div>
           <button
             type="button"

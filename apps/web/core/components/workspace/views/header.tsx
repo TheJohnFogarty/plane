@@ -20,6 +20,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 import { DefaultWorkspaceViewQuickActions } from "./default-view-quick-action";
 import { CreateUpdateWorkspaceViewModal } from "./modal";
 import { WorkspaceViewQuickActions } from "./quick-action";
+import { useTranslation } from "@plane/i18n";
 
 const ViewTab = observer(function ViewTab(props: { viewId: string }) {
   const { viewId } = props;
@@ -62,6 +63,7 @@ function DefaultViewTab(props: {
 }
 
 export const GlobalViewsHeader = observer(function GlobalViewsHeader() {
+  const { t } = useTranslation();
   // states
   const [createViewModal, setCreateViewModal] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -107,6 +109,7 @@ export const GlobalViewsHeader = observer(function GlobalViewsHeader() {
 
       {isAuthorizedUser ? (
         <button
+          aria-label={t("view.create.label")}
           type="button"
           className="sticky -right-4 flex flex-shrink-0 items-center justify-center border-transparent bg-surface-1 py-3 hover:border-subtle hover:text-placeholder"
           onClick={() => setCreateViewModal(true)}

@@ -66,6 +66,7 @@ export function AskPiMenu(props: Props) {
               </button>
               <Tooltip tooltipContent="Add to next line">
                 <button
+                  aria-label={"Add to next line"}
                   type="button"
                   className="grid size-6 flex-shrink-0 place-items-center rounded-sm outline-none hover:bg-layer-1"
                   onClick={() => handleInsertText(true)}
@@ -75,6 +76,7 @@ export function AskPiMenu(props: Props) {
               </Tooltip>
               <Tooltip tooltipContent="Re-generate response">
                 <button
+                  aria-label={"Re-generate response"}
                   type="button"
                   className="grid size-6 flex-shrink-0 place-items-center rounded-sm outline-none hover:bg-layer-1"
                   onClick={(e) => {
@@ -107,6 +109,7 @@ export function AskPiMenu(props: Props) {
             className="w-full border-none bg-transparent text-13 outline-none placeholder:text-placeholder"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Tell AI what to do"
             placeholder="Tell AI what to do..."
           />
           <span className="grid size-4 flex-shrink-0 place-items-center">

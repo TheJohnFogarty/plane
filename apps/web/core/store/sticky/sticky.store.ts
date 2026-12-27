@@ -123,13 +123,18 @@ export class StickyStore implements IStickyStore {
       runInAction(() => {
         const { results, ...paginationInfo } = response;
 
-        // Add new stickies to store
+        // Index once across the page, preserving the order of existing and new IDs.
+        const previousIds = this.workspaceStickies[workspaceSlug] ?? [];
+        const knownIds = new Set(previousIds);
+        const newIds: string[] = [];
         results.forEach((sticky) => {
-          if (!this.workspaceStickies[workspaceSlug]?.includes(sticky.id)) {
-            this.workspaceStickies[workspaceSlug] = [...(this.workspaceStickies[workspaceSlug] || []), sticky.id];
+          if (!knownIds.has(sticky.id)) {
+            knownIds.add(sticky.id);
+            newIds.push(sticky.id);
           }
           this.stickies[sticky.id] = sticky;
         });
+        if (newIds.length > 0) this.workspaceStickies[workspaceSlug] = [...previousIds, ...newIds];
 
         // Update pagination info directly from backend
         set(this, "paginationInfo", paginationInfo);

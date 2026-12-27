@@ -36,6 +36,8 @@ export function LayoutSelection(props: Props) {
       {ISSUE_LAYOUTS.filter((l) => layouts.includes(l.key)).map((layout) => (
         <Tooltip key={layout.key} tooltipContent={t(layout.i18n_title)} isMobile={isMobile}>
           <button
+            aria-label={t(layout.i18n_title)}
+            aria-pressed={selectedLayout === layout.key}
             type="button"
             className={cn(
               "group grid h-5.5 w-7 place-items-center overflow-hidden rounded-sm transition-all hover:bg-layer-transparent-hover",

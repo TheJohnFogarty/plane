@@ -159,21 +159,21 @@ export function EditorBubbleMenu(props: Props) {
   };
 
   useEffect(() => {
+    function handleMouseMove() {
+      if (!editor.state.selection.empty) {
+        setIsSelecting(true);
+        document.removeEventListener("mousemove", handleMouseMove);
+      }
+    }
+
+    function handleMouseUp() {
+      setIsSelecting(false);
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+    }
+
     function handleMouseDown(e: MouseEvent) {
       if (menuRef.current?.contains(e.target as Node)) return;
-
-      function handleMouseMove() {
-        if (!editor.state.selection.empty) {
-          setIsSelecting(true);
-          document.removeEventListener("mousemove", handleMouseMove);
-        }
-      }
-
-      function handleMouseUp() {
-        setIsSelecting(false);
-        document.removeEventListener("mousemove", handleMouseMove);
-        document.removeEventListener("mouseup", handleMouseUp);
-      }
 
       document.addEventListener("mousemove", handleMouseMove);
       document.addEventListener("mouseup", handleMouseUp);
@@ -183,6 +183,8 @@ export function EditorBubbleMenu(props: Props) {
 
     return () => {
       document.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
     };
   }, [editor]);
 
@@ -210,6 +212,7 @@ export function EditorBubbleMenu(props: Props) {
             {basicFormattingOptions.map((item) => (
               <button
                 key={item.key}
+                aria-label={item.key}
                 type="button"
                 onClick={(e) => {
                   item.command();

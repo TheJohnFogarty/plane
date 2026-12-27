@@ -6,7 +6,7 @@
 
 import type { Editor, NodeViewProps } from "@tiptap/core";
 import type { DragEvent } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 // helpers
 import type { EFileError } from "@/helpers/file";
 import { isFileValid } from "@/helpers/file";
@@ -25,6 +25,10 @@ type TUploaderArgs = {
   onUpload: (url: string, file: File) => void;
 };
 
+const handleFileReaderError = () => {
+  console.error("Error reading file");
+};
+
 export const useUploader = (args: TUploaderArgs) => {
   const {
     acceptedMimeTypes,
@@ -37,6 +41,15 @@ export const useUploader = (args: TUploaderArgs) => {
   } = args;
   // states
   const [isUploading, setIsUploading] = useState(false);
+  const pendingReaders = useRef(new Set<FileReader>());
+
+  useEffect(() => {
+    const readers = pendingReaders.current;
+    return () => {
+      for (const reader of readers) reader.abort();
+      readers.clear();
+    };
+  }, []);
 
   const uploadFile = useCallback(
     async (file: File) => {
@@ -56,17 +69,29 @@ export const useUploader = (args: TUploaderArgs) => {
       try {
         if (loadFileFromFileSystem) {
           const reader = new FileReader();
-          reader.addEventListener("load", () => {
+          const handleLoad = () => {
             if (reader.result) {
               loadFileFromFileSystem(reader.result as string);
             } else {
               console.error("Failed to read the file: reader.result is null");
             }
-          });
-          reader.addEventListener("error", () => {
-            console.error("Error reading file");
-          });
-          reader.readAsDataURL(file);
+          };
+          const handleLoadEnd = () => {
+            reader.removeEventListener("load", handleLoad);
+            reader.removeEventListener("error", handleFileReaderError);
+            reader.removeEventListener("loadend", handleLoadEnd);
+            pendingReaders.current.delete(reader);
+          };
+          reader.addEventListener("load", handleLoad);
+          reader.addEventListener("error", handleFileReaderError);
+          reader.addEventListener("loadend", handleLoadEnd);
+          pendingReaders.current.add(reader);
+          try {
+            reader.readAsDataURL(file);
+          } catch (error) {
+            handleLoadEnd();
+            throw error;
+          }
         }
         const url = await editorCommand(file);
 

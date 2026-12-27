@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useId } from "react";
 import { observer } from "mobx-react";
 import type { TIssueProperty } from "@plane/types";
 import { ChevronDownIcon } from "@plane/propel/icons";
@@ -17,6 +18,7 @@ type Props = {
   onChange: (value: unknown) => void;
   disabled?: boolean;
   error?: string;
+  errorId?: string;
   projectId: string;
   /** When true, omit the property name label (e.g. when rendered inside SidebarPropertyListItem). */
   hideLabel?: boolean;
@@ -59,6 +61,14 @@ function chipClassName(checked: boolean, isSidebar: boolean) {
 
 export const IssuePropertyInput = observer(function IssuePropertyInput(props: Props) {
   const { property, value, onChange, disabled, error, projectId, hideLabel, variant = "form" } = props;
+  const fallbackId = useId();
+  const errorId = props.errorId ?? `${fallbackId}-error`;
+  const inputAccessibility = {
+    "aria-label": property.name,
+    "aria-required": property.is_required,
+    "aria-invalid": !!error,
+    "aria-describedby": error ? errorId : undefined,
+  };
   const isSidebar = variant === "sidebar";
   const {
     getUserDetails,
@@ -93,13 +103,18 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
         <div className={cn("w-full", isSidebar ? "" : "space-y-1")}>
           <PropertyLabel property={property} hideLabel={hideLabel} />
           <TextArea
+            {...inputAccessibility}
             value={String(value ?? "")}
             onChange={(e) => onChange(e.target.value)}
             disabled={disabled}
             className={cn(isSidebar ? "text-body-xs-regular" : "text-sm")}
             rows={isSidebar ? 2 : 3}
           />
-          {error && <p className="text-xs text-red-500">{error}</p>}
+          {error && (
+            <p id={errorId} className="text-xs text-danger-primary">
+              {error}
+            </p>
+          )}
         </div>
       );
     }
@@ -107,6 +122,7 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
       <div className={cn("w-full", isSidebar ? "" : "space-y-1")}>
         <PropertyLabel property={property} hideLabel={hideLabel} />
         <Input
+          {...inputAccessibility}
           value={String(value ?? "")}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
@@ -115,7 +131,11 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
           className={cn("w-full", isSidebar ? "h-7.5 px-0 text-body-xs-regular" : "text-sm")}
           placeholder={isSidebar ? "Add…" : undefined}
         />
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && (
+          <p id={errorId} className="text-xs text-danger-primary">
+            {error}
+          </p>
+        )}
       </div>
     );
   }
@@ -133,6 +153,7 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
       <div className={cn("w-full", isSidebar ? "" : "space-y-1")}>
         <PropertyLabel property={property} hideLabel={hideLabel} />
         <Input
+          {...inputAccessibility}
           type={property.property_type === "NUMBER" ? "number" : property.property_type === "DATE" ? "date" : "url"}
           value={inputValue}
           onChange={(e) => onChange(e.target.value)}
@@ -142,7 +163,11 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
           className={cn("w-full", isSidebar ? "h-7.5 px-0 text-body-xs-regular" : "text-sm")}
           placeholder={isSidebar ? "Add…" : undefined}
         />
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && (
+          <p id={errorId} className="text-xs text-danger-primary">
+            {error}
+          </p>
+        )}
       </div>
     );
   }
@@ -152,12 +177,13 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
     const multi = isMulti(property);
     if (multi) {
       const selected = Array.isArray(value) ? value.map(String) : value ? [String(value)] : [];
+      const selectedMembership = new Set(selected ?? []);
       return (
         <div className={cn("w-full", isSidebar ? "" : "space-y-1")}>
           <PropertyLabel property={property} hideLabel={hideLabel} />
           <div className="flex flex-wrap gap-1">
             {options.map((option) => {
-              const checked = selected.includes(option.id);
+              const checked = selectedMembership.has(option.id);
               return (
                 <button
                   key={option.id}
@@ -174,7 +200,11 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
               );
             })}
           </div>
-          {error && <p className="text-xs text-red-500">{error}</p>}
+          {error && (
+            <p id={errorId} className="text-xs text-danger-primary">
+              {error}
+            </p>
+          )}
         </div>
       );
     }
@@ -208,7 +238,11 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
               </CustomSelect.Option>
             ))}
           </CustomSelect>
-          {error && <p className="text-xs text-red-500">{error}</p>}
+          {error && (
+            <p id={errorId} className="text-xs text-danger-primary">
+              {error}
+            </p>
+          )}
         </div>
       );
     }
@@ -229,7 +263,11 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
             </CustomSelect.Option>
           ))}
         </CustomSelect>
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && (
+          <p id={errorId} className="text-xs text-danger-primary">
+            {error}
+          </p>
+        )}
       </div>
     );
   }
@@ -237,13 +275,14 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
   if (property.property_type === "MEMBER") {
     const multi = isMulti(property);
     const selected = Array.isArray(value) ? value.map(String) : value ? [String(value)] : [];
+    const selectedMembership = new Set(selected ?? []);
     return (
       <div className={cn("w-full", isSidebar ? "" : "space-y-1")}>
         <PropertyLabel property={property} hideLabel={hideLabel} />
         <div className="flex flex-wrap gap-1">
           {memberIds.map((memberId) => {
             const member = getUserDetails(memberId);
-            const checked = selected.includes(memberId);
+            const checked = selectedMembership.has(memberId);
             return (
               <button
                 key={memberId}
@@ -264,7 +303,11 @@ export const IssuePropertyInput = observer(function IssuePropertyInput(props: Pr
             );
           })}
         </div>
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && (
+          <p id={errorId} className="text-xs text-danger-primary">
+            {error}
+          </p>
+        )}
       </div>
     );
   }

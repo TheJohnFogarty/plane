@@ -83,6 +83,7 @@ export const IssueLinkItem = observer(function IssueLinkItem(props: TIssueLinkIt
             {calculateTimeAgo(linkDetail.created_at)}
           </p>
           <button
+            aria-label={t("copy_link")}
             type="button"
             onClick={() => {
               copyTextToClipboard(linkDetail.url);

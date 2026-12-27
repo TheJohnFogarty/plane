@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { CloseIcon } from "@plane/propel/icons";
 // plane ui
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export const AppliedMembersFilters = observer(function AppliedMembersFilters(props: Props) {
+  const { t } = useTranslation();
   const { handleRemove, values, editable } = props;
   // store hooks
   const {
@@ -44,6 +46,7 @@ export const AppliedMembersFilters = observer(function AppliedMembersFilters(pro
             <span className="normal-case">{memberDetails.display_name}</span>
             {editable && (
               <button
+                aria-label={t("common.remove")}
                 type="button"
                 className="grid place-items-center text-tertiary hover:text-secondary"
                 onClick={() => handleRemove(memberId)}

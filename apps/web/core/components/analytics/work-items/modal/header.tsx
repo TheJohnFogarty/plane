@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane package imports
 import { Expand, Shrink } from "lucide-react";
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export const WorkItemsModalHeader = observer(function WorkItemsModalHeader(props: Props) {
+  const { t } = useTranslation();
   const { fullScreen, handleClose, setFullScreen, title, cycle, module } = props;
 
   return (
@@ -30,6 +32,7 @@ export const WorkItemsModalHeader = observer(function WorkItemsModalHeader(props
       </h3>
       <div className="flex items-center gap-2">
         <button
+          aria-label={fullScreen ? "Exit full screen" : "Full screen"}
           type="button"
           className="hidden place-items-center p-1 text-secondary hover:text-primary md:grid"
           onClick={() => setFullScreen((prevData) => !prevData)}
@@ -37,6 +40,7 @@ export const WorkItemsModalHeader = observer(function WorkItemsModalHeader(props
           {fullScreen ? <Shrink size={14} strokeWidth={2} /> : <Expand size={14} strokeWidth={2} />}
         </button>
         <button
+          aria-label={t("close")}
           type="button"
           className="grid place-items-center p-1 text-secondary hover:text-primary"
           onClick={handleClose}

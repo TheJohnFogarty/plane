@@ -116,7 +116,7 @@ export const EstimateRoot = observer(function EstimateRoot(props: TEstimateRoot)
                       className="text-accent-primary/80 hover:text-accent-primary"
                       rel="noreferrer"
                     >
-                      here.
+                      in the estimates documentation.
                     </a>
                   </>
                 }

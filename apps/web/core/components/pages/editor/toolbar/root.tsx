@@ -61,6 +61,7 @@ export const PageEditorToolbarRoot = observer(function PageEditorToolbarRoot(pro
               <PageCollaboratorsList page={page} />
               {!isNavigationPaneOpen && (
                 <button
+                  aria-label={"Open page navigation"}
                   type="button"
                   className="grid size-6 shrink-0 place-items-center rounded-sm text-secondary transition-colors hover:bg-layer-transparent-hover hover:text-primary"
                   onClick={handleOpenNavigationPane}

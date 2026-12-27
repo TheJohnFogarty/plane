@@ -31,6 +31,7 @@ import type { TPowerKCommandConfig } from "@/components/power-k/core/types";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
+import { notifyBlockedCompletion } from "@/components/issues/blocked-work-item";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user";
@@ -88,15 +89,18 @@ export const usePowerKWorkItemContextBasedCommands = (): TPowerKCommandConfig[] 
   const handleUpdateEntity = useCallback(
     async (formData: Partial<TIssue>) => {
       if (!workspaceSlug || !entityDetails || !entityDetails.project_id) return;
-      await updateEntity(workspaceSlug.toString(), entityDetails.project_id, entityDetails.id, formData).catch(() => {
-        setToast({
-          type: TOAST_TYPE.ERROR,
-          title: "Error!",
-          message: `${isEpic ? "Epic" : "Work item"} could not be updated. Please try again.`,
-        });
-      });
+      await updateEntity(workspaceSlug.toString(), entityDetails.project_id, entityDetails.id, formData).catch(
+        (error) => {
+          if (notifyBlockedCompletion(error, t)) return;
+          setToast({
+            type: TOAST_TYPE.ERROR,
+            title: "Error!",
+            message: `${isEpic ? "Epic" : "Work item"} could not be updated. Please try again.`,
+          });
+        }
+      );
     },
-    [entityDetails, isEpic, updateEntity, workspaceSlug]
+    [entityDetails, isEpic, t, updateEntity, workspaceSlug]
   );
 
   const handleUpdateAssignee = useCallback(

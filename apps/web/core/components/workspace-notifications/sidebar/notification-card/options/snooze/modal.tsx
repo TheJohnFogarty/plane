@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useParams } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 // plane imports
@@ -36,6 +37,7 @@ const defaultValues: FormValues = {
 const timeStamps = allTimeIn30MinutesInterval12HoursFormat;
 
 export function NotificationSnoozeModal(props: TNotificationSnoozeModal) {
+  const { t } = useTranslation();
   const { isOpen, onClose, onSubmit: handleSubmitSnooze } = props;
 
   const { workspaceSlug } = useParams();
@@ -118,7 +120,7 @@ export function NotificationSnoozeModal(props: TNotificationSnoozeModal) {
           <h3 className="text-h5-medium leading-6 text-primary">Customize Snooze Time</h3>
 
           <div>
-            <button type="button" onClick={handleClose}>
+            <button aria-label={t("close")} type="button" onClick={handleClose}>
               <CloseIcon className="h-5 w-5 text-primary" />
             </button>
           </div>

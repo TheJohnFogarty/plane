@@ -69,6 +69,8 @@ export function TextAlignmentSelector(props: Props) {
       {textAlignmentOptions.map((item) => (
         <button
           key={item.renderKey}
+          aria-label={item.renderKey.replaceAll("-", " ")}
+          aria-pressed={item.isActive()}
           type="button"
           onClick={(e) => {
             e.stopPropagation();

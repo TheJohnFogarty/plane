@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-//
+import { addDays } from "date-fns";
+// plane imports
 import type { ChartDataType } from "@plane/types";
 import { EStartOfTheWeek } from "@plane/types";
 import { months, generateWeeks } from "../data";
@@ -137,20 +138,16 @@ export const getWeeksBetweenTwoDates = (
 ): IWeekBlock[] => {
   const weeks: IWeekBlock[] = [];
 
-  const currentDate = new Date(startDate.getTime());
   const today = new Date();
 
-  // Adjust the current date to the start of the week
-  const day = currentDate.getDay();
+  // Adjust the start date to the start of the week
+  const day = startDate.getDay();
   const diff = (day + 7 - startOfWeek) % 7; // Calculate days to subtract to get to startOfWeek
-  currentDate.setDate(currentDate.getDate() - diff);
+  let weekStartDate = addDays(startDate, -diff);
 
-  let cursorTime = currentDate.getTime();
-  const endTime = endDate.getTime();
-
-  while (cursorTime <= endTime) {
-    const weekStartDate = new Date(cursorTime);
-    const weekEndDate = new Date(cursorTime + 6 * 24 * 60 * 60 * 1000);
+  // Step by calendar days and not by milliseconds, days are 23 or 25 hours long when the clocks change
+  while (weekStartDate <= endDate) {
+    const weekEndDate = addDays(weekStartDate, 6);
 
     const monthAtStartOfTheWeek = weekStartDate.getMonth();
     const yearAtStartOfTheWeek = weekStartDate.getFullYear();
@@ -179,7 +176,7 @@ export const getWeeksBetweenTwoDates = (
       today: today >= weekStartDate && today <= weekEndDate,
     });
 
-    cursorTime += 7 * 24 * 60 * 60 * 1000;
+    weekStartDate = addDays(weekStartDate, 7);
   }
 
   return weeks;

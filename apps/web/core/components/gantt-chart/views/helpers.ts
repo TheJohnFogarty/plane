@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import { differenceInCalendarDays } from "date-fns";
+// plane imports
 import type { ChartDataType, IGanttBlock } from "@plane/types";
 import { addDaysToDate, findTotalDaysInRange, getDate } from "@plane/utils";
 import { DEFAULT_BLOCK_WIDTH } from "../constants";
@@ -36,14 +38,9 @@ export const getNumberOfDaysInMonth = (month: number, year: number) => {
  */
 export const getWeekNumberByDate = (date: Date) => {
   const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
-  const daysOffset = firstDayOfYear.getDay();
+  const daysSinceFirstWeekStart = differenceInCalendarDays(date, firstDayOfYear) + firstDayOfYear.getDay();
 
-  const firstWeekStart = firstDayOfYear.getTime() - daysOffset * 24 * 60 * 60 * 1000;
-  const weekStart = new Date(firstWeekStart);
-
-  const weekNumber = Math.floor((date.getTime() - weekStart.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
-
-  return weekNumber;
+  return Math.floor(daysSinceFirstWeekStart / 7) + 1;
 };
 
 /**
@@ -109,8 +106,7 @@ export const getItemPositionWidth = (chartData: ChartDataType, itemData: IGanttB
 
   if (itemStartDate && itemTargetDate) {
     // get width of block
-    const widthTimeDifference: number = itemStartDate.getTime() - itemTargetDate.getTime();
-    const widthDaysDifference: number = Math.abs(Math.floor(widthTimeDifference / (1000 * 60 * 60 * 24)));
+    const widthDaysDifference: number = Math.abs(differenceInCalendarDays(itemTargetDate, itemStartDate));
     scrollWidth = (widthDaysDifference + 1) * chartData.data.dayWidth;
   }
 

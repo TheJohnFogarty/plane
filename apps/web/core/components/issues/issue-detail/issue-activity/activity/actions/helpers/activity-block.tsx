@@ -14,7 +14,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 // plane web imports
 import { IssueCreatorDisplay } from "@/plane-web/components/issues/issue-details/issue-creator";
 // local imports
-import { IssueUser } from "../";
+import { IssueUser } from "./issue-user";
 
 type TIssueActivityBlockComponent = {
   icon?: ReactNode;

@@ -195,6 +195,21 @@
       "implements": "Implementa",
       "implemented_by": "Implementado por"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "Bloqueado por {count, plural, one {# item de trabalho} many {# itens de trabalho} other {# itens de trabalho}} com status {state}",
+        "mixed": "Bloqueado por {count, plural, one {# item de trabalho não concluído} many {# itens de trabalho não concluídos} other {# itens de trabalho não concluídos}}"
+      },
+      "completion_refused": {
+        "title": "Item de trabalho bloqueado",
+        "message": "Ele não pode ser concluído até que os itens de trabalho que o bloqueiam sejam finalizados."
+      },
+      "circular": {
+        "title": "Bloqueio circular",
+        "message": "Esta relação faria os itens de trabalho bloquearem uns aos outros em círculo."
+      },
+      "relation_failed": "Não foi possível adicionar a relação. Tente novamente."
+    },
     "copy_link": "Copiar link do item de trabalho",
     "delete": {
       "label": "Excluir item de trabalho",

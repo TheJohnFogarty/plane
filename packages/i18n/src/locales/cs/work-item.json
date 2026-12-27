@@ -195,6 +195,21 @@
       "implements": "Implementuje",
       "implemented_by": "Implementováno"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "{count, plural, one {Blokuje ji # pracovní položka} few {Blokují ji # pracovní položky} many {Blokuje ji # pracovní položky} other {Blokuje ji # pracovních položek}} ve stavu {state}",
+        "mixed": "{count, plural, one {Blokuje ji # nedokončená pracovní položka} few {Blokují ji # nedokončené pracovní položky} many {Blokuje ji # nedokončené pracovní položky} other {Blokuje ji # nedokončených pracovních položek}}"
+      },
+      "completion_refused": {
+        "title": "Pracovní položka je blokována",
+        "message": "Nelze ji dokončit, dokud nebudou dokončeny pracovní položky, které ji blokují."
+      },
+      "circular": {
+        "title": "Cyklické blokování",
+        "message": "Tento vztah by způsobil, že by se pracovní položky navzájem blokovaly v kruhu."
+      },
+      "relation_failed": "Vztah se nepodařilo přidat. Zkuste to prosím znovu."
+    },
     "copy_link": "Kopírovat odkaz na pracovní položku",
     "delete": {
       "label": "Smazat pracovní položku",

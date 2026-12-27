@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useLayoutEffect, useState, useEffect, useCallback, useRef } from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
 import type { TNameDescriptionLoader } from "@plane/types";
@@ -59,15 +59,17 @@ export const IssueTitleInput = observer(function IssueTitleInput(props: IssueTit
     value,
     workspaceSlug,
   });
-  persistTitleRef.current = {
-    issueId,
-    issueOperations,
-    projectId,
-    setIsSubmitting,
-    title,
-    value,
-    workspaceSlug,
-  };
+  useLayoutEffect(() => {
+    persistTitleRef.current = {
+      issueId,
+      issueOperations,
+      projectId,
+      setIsSubmitting,
+      title,
+      value,
+      workspaceSlug,
+    };
+  }, [issueId, issueOperations, projectId, setIsSubmitting, title, value, workspaceSlug]);
   // hooks
   const debouncedValue = useDebounce(title, 1500);
 

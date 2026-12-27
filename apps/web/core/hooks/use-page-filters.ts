@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 // plane editor
 import type { TEditorFontSize, TEditorFontStyle } from "@plane/editor";
 // hooks
@@ -31,25 +31,14 @@ export const usePageFilters = () => {
     DEFAULT_PERSONALIZATION_VALUES
   );
   // stored values
-  const isFullWidth = useMemo(
-    () => (pagesConfig?.full_width === undefined ? DEFAULT_PERSONALIZATION_VALUES.full_width : pagesConfig?.full_width),
-    [pagesConfig?.full_width]
-  );
-  const isStickyToolbarEnabled = useMemo(
-    () =>
-      pagesConfig?.sticky_toolbar === undefined
-        ? DEFAULT_PERSONALIZATION_VALUES.sticky_toolbar
-        : pagesConfig?.sticky_toolbar,
-    [pagesConfig?.sticky_toolbar]
-  );
-  const fontSize = useMemo(
-    () => pagesConfig?.font_size ?? DEFAULT_PERSONALIZATION_VALUES.font_size,
-    [pagesConfig?.font_size]
-  );
-  const fontStyle = useMemo(
-    () => pagesConfig?.font_style ?? DEFAULT_PERSONALIZATION_VALUES.font_style,
-    [pagesConfig?.font_style]
-  );
+  const isFullWidth =
+    pagesConfig?.full_width === undefined ? DEFAULT_PERSONALIZATION_VALUES.full_width : pagesConfig.full_width;
+  const isStickyToolbarEnabled =
+    pagesConfig?.sticky_toolbar === undefined
+      ? DEFAULT_PERSONALIZATION_VALUES.sticky_toolbar
+      : pagesConfig.sticky_toolbar;
+  const fontSize = pagesConfig?.font_size ?? DEFAULT_PERSONALIZATION_VALUES.font_size;
+  const fontStyle = pagesConfig?.font_style ?? DEFAULT_PERSONALIZATION_VALUES.font_style;
   // update action
   const handleUpdateConfig = useCallback(
     (payload: Partial<TPagesPersonalizationConfig>) => {

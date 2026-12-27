@@ -14,6 +14,7 @@ import { useMember } from "@/hooks/store/use-member";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // types
 import type { TLinkOperationsModal } from "./create-update-link-modal";
+import { useTranslation } from "@plane/i18n";
 
 export type TIssueLinkDetail = {
   linkId: string;
@@ -22,6 +23,7 @@ export type TIssueLinkDetail = {
 };
 
 export function IssueLinkDetail(props: TIssueLinkDetail) {
+  const { t } = useTranslation();
   // props
   const { linkId, linkOperations, isNotAllowed } = props;
   // hooks
@@ -76,6 +78,7 @@ export function IssueLinkDetail(props: TIssueLinkDetail) {
           {!isNotAllowed && (
             <div className="z-[1] flex flex-shrink-0 items-center gap-2">
               <button
+                aria-label={t("edit")}
                 type="button"
                 className="flex items-center justify-center p-1 hover:bg-layer-1"
                 onClick={(e) => {
@@ -87,6 +90,7 @@ export function IssueLinkDetail(props: TIssueLinkDetail) {
                 <EditIcon className="h-3 w-3 stroke-[1.5] text-secondary" />
               </button>
               <a
+                aria-label={t("open_in_new_tab")}
                 href={linkDetail.url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -95,6 +99,7 @@ export function IssueLinkDetail(props: TIssueLinkDetail) {
                 <NewTabIcon className="h-3 w-3 stroke-[1.5] text-secondary" />
               </a>
               <button
+                aria-label={t("delete")}
                 type="button"
                 className="flex items-center justify-center p-1 hover:bg-layer-1"
                 onClick={(e) => {

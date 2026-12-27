@@ -71,7 +71,10 @@ const WorkItemFilterRoot = observer(function WorkItemFilterRoot(props: TWorkItem
   // Stable key so computedIssueFilters object churn does not thrash instance sync
   const initialUserFiltersKey = JSON.stringify(initialUserFilters ?? {});
   const initialUserFiltersRef = useRef(initialUserFilters);
-  initialUserFiltersRef.current = initialUserFilters;
+
+  useLayoutEffect(() => {
+    initialUserFiltersRef.current = initialUserFilters;
+  }, [initialUserFilters]);
   const workItemFiltersConfig = useWorkItemFiltersConfig({
     allowedFilters: filtersToShowByLayout ? filtersToShowByLayout : [],
     ...entityConfigProps,

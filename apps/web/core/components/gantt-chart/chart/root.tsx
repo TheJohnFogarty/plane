@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { createPortal } from "react-dom";
 // plane imports
@@ -124,14 +124,13 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
       if (side === "left") {
         updateCurrentView(selectedCurrentView);
         updateRenderView(mergeRenderPayloads(currentRender.payload, renderView));
-        updateItemsContainerWidth(currentRender.scrollWidth);
         if (!targetDate) updateCurrentLeftScrollPosition(currentRender.scrollWidth);
         updateAllBlocksOnChartChangeWhileDragging(currentRender.scrollWidth);
-        setItemsContainerWidth(itemsContainerWidth + currentRender.scrollWidth);
+        setItemsContainerWidth((width) => width + currentRender.scrollWidth);
       } else if (side === "right") {
         updateCurrentView(view);
         updateRenderView(mergeRenderPayloads(renderView, currentRender.payload));
-        setItemsContainerWidth(itemsContainerWidth + currentRender.scrollWidth);
+        setItemsContainerWidth((width) => width + currentRender.scrollWidth);
       } else {
         updateCurrentView(view);
         updateRenderView(currentRender.payload);
@@ -147,18 +146,15 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
 
   const handleToday = () => updateCurrentViewRenderPayload(null, currentView);
   const handleTodayRef = useRef(handleToday);
-  handleTodayRef.current = handleToday;
+
+  useLayoutEffect(() => {
+    handleTodayRef.current = handleToday;
+  });
 
   // handling the scroll positioning from left and right
   useEffect(() => {
     handleTodayRef.current();
   }, []);
-
-  const updateItemsContainerWidth = (width: number) => {
-    const scrollContainer = document.querySelector("#gantt-container") as HTMLDivElement;
-    if (!scrollContainer) return;
-    setItemsContainerWidth(width + scrollContainer?.scrollLeft);
-  };
 
   const handleScrollToCurrentSelectedDate = (currentState: ChartDataType, date: Date) => {
     const scrollContainer = document.querySelector("#gantt-container") as HTMLDivElement;

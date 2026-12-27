@@ -81,8 +81,7 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
         onChange={(parent: any) => handleParentIssue(parent?.id)}
         searchEpic={searchEpicParents}
       />
-      <button
-        type="button"
+      <div
         className={cn(
           "group flex items-center justify-between gap-2 rounded-sm px-2 py-0.5 outline-none",
           {
@@ -92,8 +91,6 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
           },
           className
         )}
-        onClick={() => toggleParentIssueModal(issue.id)}
-        disabled={disabled}
       >
         {issue.parent_id && parentIssue ? (
           <div className="flex items-center gap-1.5">
@@ -129,19 +126,28 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
               </Tooltip>
             )}{" "}
           </div>
-        ) : (
-          <span className="text-body-xs-medium text-placeholder">{t("issue.add.parent")}</span>
-        )}
-        {!disabled && (
-          <span
-            className={cn("flex-shrink-0 p-1 opacity-0 group-hover:opacity-100", {
-              "text-placeholder": !issue.parent_id && !parentIssue,
-            })}
-          >
-            <EditIcon className="h-2.5 w-2.5 flex-shrink-0" />
-          </span>
-        )}
-      </button>
+        ) : null}
+        <button
+          type="button"
+          disabled={disabled}
+          aria-label={t("issue.add.parent")}
+          onClick={() => toggleParentIssueModal(issue.id)}
+          className="flex flex-1 items-center justify-end gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+        >
+          {(!issue.parent_id || !parentIssue) && (
+            <span className="text-body-xs-medium text-placeholder">{t("issue.add.parent")}</span>
+          )}
+          {!disabled && (
+            <span
+              className={cn("flex-shrink-0 p-1 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100", {
+                "text-placeholder": !issue.parent_id && !parentIssue,
+              })}
+            >
+              <EditIcon className="h-2.5 w-2.5 flex-shrink-0" />
+            </span>
+          )}
+        </button>
+      </div>
     </>
   );
 });

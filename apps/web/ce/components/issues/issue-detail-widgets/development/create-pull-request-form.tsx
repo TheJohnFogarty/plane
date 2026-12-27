@@ -9,10 +9,12 @@ import { Button } from "@plane/propel/button";
 import type { TIssueGithubRemoteBranch } from "@plane/types";
 import { Input, TextArea } from "@plane/ui";
 import { cn } from "@plane/utils";
+import { ConnectCodeBranchPicker } from "./branch-picker";
 
 type Props = {
   issueId: string;
   branches: TIssueGithubRemoteBranch[];
+  truncated?: boolean;
   isBranchesLoading: boolean;
   branchesError: boolean;
   onRetryBranches: () => void;
@@ -28,44 +30,13 @@ type Props = {
   onDraftChange: (value: boolean) => void;
 };
 
-function BranchSelect(props: {
-  id: string;
-  label: string;
-  value: string;
-  branches: TIssueGithubRemoteBranch[];
-  onChange: (value: string) => void;
-}) {
-  const { id, label, value, branches, onChange } = props;
-  const selected = branches.some((branch) => branch.name === value) ? value : "";
-
-  return (
-    <div className="min-w-0 flex-1">
-      <label htmlFor={id} className="mb-1 block text-11 font-medium tracking-wide text-tertiary uppercase">
-        {label}
-      </label>
-      <select
-        id={id}
-        className="text-sm focus:ring-accent-primary w-full truncate rounded border border-subtle bg-surface-1 px-2 py-1.5 text-primary focus:ring-1 focus:outline-none"
-        value={selected}
-        onChange={(event) => {
-          if (event.target.value) onChange(event.target.value);
-        }}
-      >
-        <option value="">Select a branch</option>
-        {branches.map((branch) => (
-          <option key={branch.name} value={branch.name}>
-            {branch.name}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
+const COMPARE_LABEL_CLASS = "mb-1 block text-11 font-medium tracking-wide text-tertiary uppercase";
 
 export function CreatePullRequestForm(props: Props) {
   const {
     issueId,
     branches,
+    truncated = false,
     isBranchesLoading,
     branchesError,
     onRetryBranches,
@@ -97,21 +68,29 @@ export function CreatePullRequestForm(props: Props) {
           data-testid="compare-rail"
           className="flex flex-wrap items-end gap-2 rounded-md border border-subtle bg-surface-2 p-3"
         >
-          <BranchSelect
-            id={`connect-code-pr-head-${issueId}`}
-            label="head"
-            value={headBranch}
-            branches={branches}
-            onChange={onHeadBranchChange}
-          />
+          <div className="min-w-0 flex-1">
+            <ConnectCodeBranchPicker
+              id={`connect-code-pr-head-${issueId}`}
+              label="head"
+              labelClassName={COMPARE_LABEL_CLASS}
+              value={headBranch}
+              branches={branches}
+              onChange={onHeadBranchChange}
+              truncated={truncated}
+            />
+          </div>
           <ArrowRight className="mb-2.5 h-4 w-4 shrink-0 text-tertiary" aria-hidden />
-          <BranchSelect
-            id={`connect-code-pr-base-${issueId}`}
-            label="base"
-            value={baseBranch}
-            branches={branches}
-            onChange={onBaseBranchChange}
-          />
+          <div className="min-w-0 flex-1">
+            <ConnectCodeBranchPicker
+              id={`connect-code-pr-base-${issueId}`}
+              label="base"
+              labelClassName={COMPARE_LABEL_CLASS}
+              value={baseBranch}
+              branches={branches}
+              onChange={onBaseBranchChange}
+              truncated={truncated}
+            />
+          </div>
           <button
             type="button"
             aria-pressed={draft}

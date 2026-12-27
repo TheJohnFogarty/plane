@@ -34,13 +34,19 @@ export const FilterSelection = observer(function FilterSelection(props: Props) {
           <input
             type="text"
             className="w-full bg-surface-2 outline-none placeholder:text-placeholder"
+            aria-label="Search filters"
             placeholder="Search"
             autoFocus
             value={filtersSearchQuery}
             onChange={(e) => setFiltersSearchQuery(e.target.value)}
           />
           {filtersSearchQuery !== "" && (
-            <button type="button" className="grid place-items-center" onClick={() => setFiltersSearchQuery("")}>
+            <button
+              aria-label="Clear filter search"
+              type="button"
+              className="grid place-items-center"
+              onClick={() => setFiltersSearchQuery("")}
+            >
               <CloseIcon className="text-tertiary" height={12} width={12} strokeWidth={2} />
             </button>
           )}

@@ -67,6 +67,13 @@ function ImageFullScreenModalWithoutPortal(props: Props) {
     [isFullScreenEnabled, widthInNumber, aspectRatio]
   );
 
+  useEffect(() => {
+    if (magnification === 1 && imgRef.current) {
+      imgRef.current.style.left = "0px";
+      imgRef.current.style.top = "0px";
+    }
+  }, [magnification]);
+
   const handleClose = useCallback(() => {
     if (isDragging) return;
     toggleFullScreenMode(false);
@@ -83,12 +90,6 @@ function ImageFullScreenModalWithoutPortal(props: Props) {
       } else {
         // Reverse the array to find the next lower step
         targetZoom = ZOOM_STEPS.findLast((step) => step < prev) ?? MIN_ZOOM;
-      }
-
-      // Reset position when zoom matches initial magnification
-      if (targetZoom === 1 && imgRef.current) {
-        imgRef.current.style.left = "0px";
-        imgRef.current.style.top = "0px";
       }
 
       return targetZoom;
@@ -163,12 +164,6 @@ function ImageFullScreenModalWithoutPortal(props: Props) {
         setMagnification((prev) => {
           const newZoom = prev * (1 - delta * ZOOM_SPEED);
           const clampedZoom = Math.min(Math.max(newZoom, MIN_ZOOM), MAX_ZOOM);
-
-          // Reset position when zoom matches initial magnification
-          if (clampedZoom === 1 && imgRef.current) {
-            imgRef.current.style.left = "0px";
-            imgRef.current.style.top = "0px";
-          }
 
           return clampedZoom;
         });
@@ -272,7 +267,7 @@ function ImageFullScreenModalWithoutPortal(props: Props) {
           {!isTouchDevice && (
             <button
               type="button"
-              onClick={() => window.open(downloadSrc, "_blank")}
+              onClick={() => window.open(downloadSrc, "_blank", "noopener")}
               className="grid size-8 flex-shrink-0 place-items-center text-white/60 transition-colors duration-200 hover:text-white"
               aria-label="Download image"
             >
@@ -282,7 +277,7 @@ function ImageFullScreenModalWithoutPortal(props: Props) {
           {!isTouchDevice && (
             <button
               type="button"
-              onClick={() => window.open(src, "_blank")}
+              onClick={() => window.open(src, "_blank", "noopener")}
               className="grid size-8 flex-shrink-0 place-items-center text-white/60 transition-colors duration-200 hover:text-white"
               aria-label="Open image in new tab"
             >

@@ -34,6 +34,7 @@ import {
   IssueProjectSelect,
   IssueTitleInput,
 } from "@/components/issues/issue-modal/components";
+import { getWorkItemPropertyErrors } from "@/helpers/work-item-property-errors";
 import type { TPendingAttachment } from "@/helpers/create-issue-attachments";
 import { useIssueModal } from "@/hooks/context/use-issue-modal";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -48,8 +49,9 @@ import { DeDupeButtonRoot } from "@/plane-web/components/de-dupe/de-dupe-button"
 import { DuplicateModalRoot } from "@/plane-web/components/de-dupe/duplicate-modal";
 import { IssueTypeSelect, WorkItemTemplateSelect } from "@/plane-web/components/issues/issue-modal";
 import { WorkItemModalAdditionalProperties } from "@/plane-web/components/issues/issue-modal/modal-additional-properties";
+import { WorkItemModalPropertyErrors } from "@/plane-web/components/issues/issue-modal/property-errors";
 import { useDebouncedDuplicateIssues } from "@/hooks/use-debounced-duplicate-issues";
-import { useIssueFormReset } from "./use-issue-form-reset";
+import { useIssueFormReset, useIssueProjectChange } from "./use-issue-form-reset";
 
 export interface IssueFormProps {
   data?: Partial<TIssue>;
@@ -79,6 +81,8 @@ export interface IssueFormProps {
   onRemovePendingAttachment?: (id: string) => void;
 }
 
+const EMPTY_PENDING_ATTACHMENTS: TPendingAttachment[] = [];
+
 export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormProps) {
   const { t } = useTranslation();
   const {
@@ -104,7 +108,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     isProjectSelectionDisabled = false,
     showActionButtons = true,
     dataResetProperties,
-    pendingAttachments = [],
+    pendingAttachments = EMPTY_PENDING_ATTACHMENTS,
     onAddPendingAttachments,
     onRemovePendingAttachment,
   } = props;
@@ -112,6 +116,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   // states
   const [gptAssistantModal, setGptAssistantModal] = useState(false);
   const [isMoving, setIsMoving] = useState<boolean>(false);
+  const [propertyValidationAttempt, setPropertyValidationAttempt] = useState(0);
 
   // refs
   const editorRef = useRef<EditorRefApi>(null);
@@ -138,6 +143,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     handleTemplateChange,
     resetPropertyValuesToDefaults,
     issuePropertyValues,
+    setIssuePropertyValueErrors,
   } = useIssueModal();
   const { isMobile } = usePlatformOS();
   const { moveIssue } = useWorkspaceDraftIssues();
@@ -178,8 +184,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
 
   const { getIndex } = getTabIndex(ETabIndices.ISSUE_FORM, isMobile);
 
-  //reset few fields on projectId change
-  useEffect(() => {
+  // Reset project-specific fields only after a committed project change.
+  useIssueProjectChange(projectId, () => {
     if (isDirty) {
       if (workItemTemplateId) {
         // reset work item template id
@@ -190,18 +196,11 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
         reset(getUpdateFormDataForReset(projectId, getValues()));
       }
     }
+  });
+
+  useEffect(() => {
     if (projectId && routeProjectId !== projectId) fetchCycles(workspaceSlug?.toString(), projectId);
-  }, [
-    fetchCycles,
-    getValues,
-    isDirty,
-    projectId,
-    reset,
-    routeProjectId,
-    setWorkItemTemplateId,
-    workItemTemplateId,
-    workspaceSlug,
-  ]);
+  }, [fetchCycles, projectId, routeProjectId, workspaceSlug]);
 
   useIssueFormReset(data, defaultProjectId, reset, dataResetProperties);
 
@@ -291,8 +290,10 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
         workspaceSlug: workspaceSlug?.toString(),
         watch: watch,
       })
-    )
+    ) {
+      setPropertyValidationAttempt((attempt) => attempt + 1);
       return;
+    }
 
     const submitData = !data?.id
       ? formData
@@ -332,6 +333,11 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
         }
       }
     } catch (error) {
+      const propertyErrors = getWorkItemPropertyErrors(error);
+      if (Object.keys(propertyErrors).length > 0) {
+        setIssuePropertyValueErrors(propertyErrors);
+        setPropertyValidationAttempt((attempt) => attempt + 1);
+      }
       console.error(error);
     }
   };
@@ -346,6 +352,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
         watch: watch,
       })
     ) {
+      setPropertyValidationAttempt((attempt) => attempt + 1);
       return;
     }
 
@@ -609,6 +616,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                   </div>
                 ) : null}
               </div>
+              <WorkItemModalPropertyErrors formRef={formRef} validationAttempt={propertyValidationAttempt} />
               {showActionButtons && (
                 <div
                   className="flex items-center justify-end gap-4 border-t-[0.5px] border-subtle pt-6 pb-3"

@@ -10,6 +10,7 @@ import { DATE_AFTER_FILTER_OPTIONS } from "@plane/constants";
 import { CloseIcon } from "@plane/propel/icons";
 // helpers
 import { renderFormattedDate, capitalizeFirstLetter } from "@plane/utils";
+import { useTranslation } from "@plane/i18n";
 // constants
 
 type Props = {
@@ -17,27 +18,28 @@ type Props = {
   values: string[];
 };
 
-export const AppliedDateFilters = observer(function AppliedDateFilters(props: Props) {
-  const { handleRemove, values } = props;
+const getDateLabel = (value: string): string => {
+  let dateLabel = "";
 
-  const getDateLabel = (value: string): string => {
-    let dateLabel = "";
+  const dateDetails = DATE_AFTER_FILTER_OPTIONS.find((d) => d.value === value);
 
-    const dateDetails = DATE_AFTER_FILTER_OPTIONS.find((d) => d.value === value);
+  if (dateDetails) dateLabel = dateDetails.name;
+  else {
+    const dateParts = value.split(";");
 
-    if (dateDetails) dateLabel = dateDetails.name;
-    else {
-      const dateParts = value.split(";");
+    if (dateParts.length === 2) {
+      const [date, time] = dateParts;
 
-      if (dateParts.length === 2) {
-        const [date, time] = dateParts;
-
-        dateLabel = `${capitalizeFirstLetter(time)} ${renderFormattedDate(date)}`;
-      }
+      dateLabel = `${capitalizeFirstLetter(time)} ${renderFormattedDate(date)}`;
     }
+  }
 
-    return dateLabel;
-  };
+  return dateLabel;
+};
+
+export const AppliedDateFilters = observer(function AppliedDateFilters(props: Props) {
+  const { t } = useTranslation();
+  const { handleRemove, values } = props;
 
   return (
     <>
@@ -45,6 +47,7 @@ export const AppliedDateFilters = observer(function AppliedDateFilters(props: Pr
         <div key={date} className="flex items-center gap-1 rounded-sm bg-layer-1 p-1 text-11">
           <span className="normal-case">{getDateLabel(date)}</span>
           <button
+            aria-label={`${t("remove")}: ${getDateLabel(date)}`}
             type="button"
             className="grid place-items-center text-tertiary hover:text-secondary"
             onClick={() => handleRemove(date)}

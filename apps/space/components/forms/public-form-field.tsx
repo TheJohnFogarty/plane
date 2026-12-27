@@ -72,6 +72,7 @@ export function PublicFormField(props: Props) {
 
   if (field.source === "system" && field.key === "labels") {
     const selected = Array.isArray(value) ? value.map(String) : [];
+    const selectedIds = new Set(selected);
     const labels = field.labels || [];
     return (
       <fieldset className="space-y-2">
@@ -83,7 +84,7 @@ export function PublicFormField(props: Props) {
           <label key={labelOption.id} className="flex items-center gap-2 text-13">
             <input
               type="checkbox"
-              checked={selected.includes(labelOption.id)}
+              checked={selectedIds.has(labelOption.id)}
               onChange={(event) => {
                 const next = event.target.checked
                   ? [...selected, labelOption.id]

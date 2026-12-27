@@ -195,6 +195,21 @@
       "implements": "구현",
       "implemented_by": "구현 참조"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "{state} 상태의 {count, plural, one {작업 항목 #개} other {작업 항목 #개}}에 의해 차단됨",
+        "mixed": "{count, plural, one {완료되지 않은 작업 항목 #개} other {완료되지 않은 작업 항목 #개}}에 의해 차단됨"
+      },
+      "completion_refused": {
+        "title": "작업 항목이 차단되었습니다",
+        "message": "이 항목을 차단하는 작업 항목이 완료될 때까지 완료할 수 없습니다."
+      },
+      "circular": {
+        "title": "순환 차단",
+        "message": "이 관계를 추가하면 작업 항목이 서로를 순환적으로 차단하게 됩니다."
+      },
+      "relation_failed": "관계를 추가할 수 없습니다. 다시 시도해 주세요."
+    },
     "copy_link": "작업 항목 링크 복사",
     "delete": {
       "label": "작업 항목 삭제",

@@ -26,7 +26,7 @@ export const DevelopmentCollapsible = observer(function DevelopmentCollapsible(p
   const { openWidgets, toggleOpenWidget } = useIssueDetail(issueServiceType);
   const isOpen = openWidgets.includes("development");
 
-  const { data } = useIssueGithubDevelopment(workspaceSlug, projectId, issueId, isOpen);
+  const { data } = useIssueGithubDevelopment(workspaceSlug, projectId, issueId);
 
   const branchCount = data?.branches?.length ?? 0;
   const prCount = data?.pull_requests?.length ?? 0;

@@ -32,6 +32,7 @@ import { useMember } from "@/hooks/store/use-member";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // types
 import type { TAttachmentHelpers } from "../issue-detail-widgets/attachments/helper";
+import { useTranslation } from "@plane/i18n";
 
 type TAttachmentOperationsRemoveModal = Exclude<TAttachmentHelpers, "create">;
 
@@ -42,6 +43,7 @@ type TIssueAttachmentsDetail = {
 };
 
 export const IssueAttachmentsDetail = observer(function IssueAttachmentsDetail(props: TIssueAttachmentsDetail) {
+  const { t } = useTranslation();
   // props
   const { attachmentId, attachmentHelpers, disabled } = props;
   // store hooks
@@ -129,7 +131,11 @@ export const IssueAttachmentsDetail = observer(function IssueAttachmentsDetail(p
         )}
 
         {!disabled && (
-          <button type="button" onClick={() => setIsDeleteIssueAttachmentModalOpen(true)}>
+          <button
+            aria-label={t("attachment.delete")}
+            type="button"
+            onClick={() => setIsDeleteIssueAttachmentModalOpen(true)}
+          >
             <CloseIcon className="h-4 w-4 text-secondary hover:text-primary" />
           </button>
         )}

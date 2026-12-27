@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useState, useRef } from "react";
+import { useLayoutEffect, useEffect, useState, useRef } from "react";
 import { Rocket } from "lucide-react";
 import { Combobox } from "@headlessui/react";
 // i18n
@@ -99,44 +99,60 @@ export function ExistingIssuesListModal(props: Props) {
   };
 
   const searchParamsRef = useRef(searchParams);
-  searchParamsRef.current = searchParams;
   const selectedWorkItemIdsRef = useRef(selectedWorkItemIds);
-  selectedWorkItemIdsRef.current = selectedWorkItemIds;
   const workItemSearchServiceCallbackRef = useRef(workItemSearchServiceCallback);
-  workItemSearchServiceCallbackRef.current = workItemSearchServiceCallback;
+
+  useLayoutEffect(() => {
+    searchParamsRef.current = searchParams;
+    selectedWorkItemIdsRef.current = selectedWorkItemIds;
+    workItemSearchServiceCallbackRef.current = workItemSearchServiceCallback;
+  }, [searchParams, selectedWorkItemIds, workItemSearchServiceCallback]);
 
   const handleSelectIssues = () => {
     setSelectedIssues((prevData) => (prevData.length === filteredIssues.length ? [] : [...filteredIssues]));
   };
 
   useEffect(() => {
+    let cancelled = false;
+    if (!isOpen || !workspaceSlug) return;
+    const searchService =
+      workItemSearchServiceCallbackRef.current ??
+      (projectId
+        ? projectService.projectIssuesSearch.bind(projectService, workspaceSlug.toString(), projectId.toString())
+        : undefined);
+    if (!searchService) {
+      setIsLoading(false);
+      setIsSearching(false);
+      return;
+    }
+    setIsLoading(true);
     const runSearch = async () => {
-      if (!isOpen || !workspaceSlug) return;
-      setIsLoading(true);
-      const searchService =
-        workItemSearchServiceCallbackRef.current ??
-        (projectId
-          ? projectService.projectIssuesSearch.bind(projectService, workspaceSlug.toString(), projectId.toString())
-          : undefined);
-      if (!searchService) return;
       try {
         const res = await searchService({
           search: debouncedSearchTerm,
           ...searchParamsRef.current,
           workspace_search: isWorkspaceLevel,
         });
+        if (cancelled) return;
         setIssues(res);
         if (!hasInitializedSelection.current && selectedWorkItemIdsRef.current) {
           setSelectedIssues(res.filter((issue) => selectedWorkItemIdsRef.current?.includes(issue.id)));
           hasInitializedSelection.current = true;
         }
       } finally {
-        setIsSearching(false);
-        setIsLoading(false);
+        if (!cancelled) {
+          setIsSearching(false);
+          setIsLoading(false);
+        }
       }
     };
 
-    void runSearch();
+    void runSearch().catch((error) => {
+      if (!cancelled) console.error("Failed to search work items:", error);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [debouncedSearchTerm, isOpen, isWorkspaceLevel, projectId, workspaceSlug]);
 
   const filteredIssues = issues.filter((issue) => !shouldHideIssue?.(issue));
@@ -182,6 +198,7 @@ export function ExistingIssuesListModal(props: Props) {
                     variant="secondary"
                   />
                   <button
+                    aria-label={`${t("remove")}: ${issue.name}`}
                     type="button"
                     className="group p-1"
                     onClick={() => setSelectedIssues((prevData) => prevData.filter((i) => i.id !== issue.id))}

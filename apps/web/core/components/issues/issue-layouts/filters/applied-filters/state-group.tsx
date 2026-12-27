@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 import { EIconSize } from "@plane/constants";
 import { CloseIcon, StateGroupIcon } from "@plane/propel/icons";
 import type { TStateGroups } from "@plane/types";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   handleRemove: (val: string) => void;
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export const AppliedStateGroupFilters = observer(function AppliedStateGroupFilters(props: Props) {
+  const { t } = useTranslation();
   const { handleRemove, values } = props;
 
   return (
@@ -26,6 +28,7 @@ export const AppliedStateGroupFilters = observer(function AppliedStateGroupFilte
           <StateGroupIcon stateGroup={stateGroup as TStateGroups} size={EIconSize.SM} />
           {stateGroup}
           <button
+            aria-label={`${t("remove")}: ${stateGroup}`}
             type="button"
             className="grid place-items-center text-tertiary hover:text-secondary"
             onClick={() => handleRemove(stateGroup)}

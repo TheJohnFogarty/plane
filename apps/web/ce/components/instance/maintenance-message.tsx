@@ -4,15 +4,15 @@
  * See the LICENSE file for details.
  */
 
-export function MaintenanceMessage() {
-  const linkMap = [
-    {
-      key: "mail_to",
-      label: "Contact Support",
-      value: "mailto:support@plane.so",
-    },
-  ];
+const linkMap = [
+  {
+    key: "mail_to",
+    label: "Contact Support",
+    value: "mailto:support@plane.so",
+  },
+];
 
+export function MaintenanceMessage() {
   return (
     <>
       <div className="flex flex-col gap-2.5">

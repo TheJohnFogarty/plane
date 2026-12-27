@@ -55,6 +55,7 @@ export const AppliedFiltersList = observer(function AppliedFiltersList(props: Pr
               )}
 
               <button
+                aria-label={`Remove ${filterKey} filter`}
                 type="button"
                 className="grid place-items-center text-tertiary hover:text-secondary"
                 onClick={() => handleRemoveFilter(filterKey, null)}

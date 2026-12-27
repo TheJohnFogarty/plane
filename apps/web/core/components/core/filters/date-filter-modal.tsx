@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@plane/propel/button";
 import { Calendar } from "@plane/propel/calendar";
@@ -24,13 +25,17 @@ type TFormValues = {
   date2: Date;
 };
 
-const defaultValues: TFormValues = {
-  filterType: "range",
-  date1: new Date(),
-  date2: new Date(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate()),
-};
+function createDefaultValues(): TFormValues {
+  const today = new Date();
+  return {
+    filterType: "range",
+    date1: today,
+    date2: new Date(today.getFullYear(), today.getMonth() + 1, today.getDate()),
+  };
+}
 
 export function DateFilterModal({ title, handleClose, isOpen, onSelect }: Props) {
+  const [defaultValues] = useState(createDefaultValues);
   const { handleSubmit, watch, control } = useForm<TFormValues>({
     defaultValues,
   });

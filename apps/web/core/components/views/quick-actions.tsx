@@ -59,7 +59,7 @@ export const ViewQuickActions = observer(function ViewQuickActions(props: Props)
       message: "View link copied to clipboard.",
     });
   };
-  const handleOpenInNewTab = () => window.open(`/${viewLink}`, "_blank");
+  const handleOpenInNewTab = () => window.open(`/${viewLink}`, "_blank", "noopener");
 
   const menuResult = useViewMenuItems({
     isOwner,

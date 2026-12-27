@@ -54,13 +54,13 @@ export function DeleteApiTokenModal(props: Props) {
       );
 
       handleClose();
-      setDeleteLoading(false);
     } catch (err) {
       setToast({
         type: TOAST_TYPE.ERROR,
         title: t("workspace_settings.settings.api_tokens.delete.error.title"),
         message: err instanceof Error ? err.message : t("workspace_settings.settings.api_tokens.delete.error.message"),
       });
+    } finally {
       setDeleteLoading(false);
     }
   };

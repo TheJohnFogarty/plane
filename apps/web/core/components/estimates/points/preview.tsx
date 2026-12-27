@@ -55,8 +55,11 @@ export const EstimatePointItemPreview = observer(function EstimatePointItemPrevi
   const EstimatePointValueRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!estimatePointEditToggle && !estimatePointDeleteToggle)
-      EstimatePointValueRef?.current?.addEventListener("dblclick", () => setEstimatePointEditToggle(true));
+    if (estimatePointEditToggle || estimatePointDeleteToggle) return;
+    const element = EstimatePointValueRef.current;
+    const handleDoubleClick = () => setEstimatePointEditToggle(true);
+    element?.addEventListener("dblclick", handleDoubleClick);
+    return () => element?.removeEventListener("dblclick", handleDoubleClick);
   }, [estimatePointDeleteToggle, estimatePointEditToggle]);
 
   return (
@@ -74,6 +77,7 @@ export const EstimatePointItemPreview = observer(function EstimatePointItemPrevi
             )}
           </div>
           <button
+            aria-label={t("common.edit")}
             type="button"
             className="relative flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded-xs transition-colors hover:bg-layer-1"
             onClick={() => setEstimatePointEditToggle(true)}
@@ -82,6 +86,7 @@ export const EstimatePointItemPreview = observer(function EstimatePointItemPrevi
           </button>
           {estimatePoints.length > estimateCount.min && (
             <button
+              aria-label={t("common.delete")}
               type="button"
               className="relative flex h-6 w-6 flex-shrink-0 cursor-pointer items-center justify-center rounded-xs transition-colors hover:bg-layer-1"
               onClick={() =>

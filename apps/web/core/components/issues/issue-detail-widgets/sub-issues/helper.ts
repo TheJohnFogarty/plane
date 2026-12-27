@@ -13,6 +13,8 @@ import { EIssueServiceType } from "@plane/types";
 import { copyUrlToClipboard } from "@plane/utils";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+// local imports
+import { notifyBlockedCompletion } from "../../blocked-work-item";
 
 export const useSubIssueOperations = (issueServiceType: TIssueServiceType): TSubIssueOperations => {
   // translation
@@ -102,7 +104,8 @@ export const useSubIssueOperations = (issueServiceType: TIssueServiceType): TSub
             message: t("sub_work_item.update.success"),
           });
           setSubIssueHelpers(parentIssueId, "issue_loader", issueId);
-        } catch (_error) {
+        } catch (error) {
+          if (notifyBlockedCompletion(error, t)) return;
           setToast({
             type: TOAST_TYPE.ERROR,
             title: t("toast.error"),

@@ -15,12 +15,14 @@ import { useSticky } from "@/hooks/use-stickies";
 import { StickiesTruncated } from "../layout/stickies-truncated";
 import { useStickyOperations } from "../sticky/use-operations";
 import { StickySearch } from "./search";
+import { useTranslation } from "@plane/i18n";
 
 type TProps = {
   handleClose?: () => void;
 };
 
 export const Stickies = observer(function Stickies(props: TProps) {
+  const { t } = useTranslation();
   const { handleClose } = props;
   // navigation
   const { workspaceSlug } = useParams();
@@ -62,6 +64,7 @@ export const Stickies = observer(function Stickies(props: TProps) {
           </button>
           {handleClose && (
             <button
+              aria-label={t("close")}
               type="button"
               onClick={handleClose}
               className="my-auto grid flex-shrink-0 place-items-center rounded-sm p-1 text-tertiary transition-colors hover:bg-layer-1 hover:text-primary"

@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import { useLayoutEffect, useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { debounce } from "lodash-es";
 import { observer } from "mobx-react";
 import { Controller, useForm } from "react-hook-form";
@@ -189,9 +189,12 @@ export const DescriptionInput = observer(function DescriptionInput(props: Props)
   }, [entityId, initialValue, reset]);
 
   const handleDescriptionFormSubmitRef = useRef(handleDescriptionFormSubmit);
-  handleDescriptionFormSubmitRef.current = handleDescriptionFormSubmit;
   const setIsSubmittingRef = useRef(setIsSubmitting);
-  setIsSubmittingRef.current = setIsSubmitting;
+
+  useLayoutEffect(() => {
+    handleDescriptionFormSubmitRef.current = handleDescriptionFormSubmit;
+    setIsSubmittingRef.current = setIsSubmitting;
+  }, [handleDescriptionFormSubmit, setIsSubmitting]);
 
   const debouncedFormSave = useMemo(
     () =>
@@ -207,9 +210,12 @@ export const DescriptionInput = observer(function DescriptionInput(props: Props)
   );
 
   const handleSubmitRef = useRef(handleSubmit);
-  handleSubmitRef.current = handleSubmit;
   const debouncedFormSaveRef = useRef(debouncedFormSave);
-  debouncedFormSaveRef.current = debouncedFormSave;
+
+  useLayoutEffect(() => {
+    handleSubmitRef.current = handleSubmit;
+    debouncedFormSaveRef.current = debouncedFormSave;
+  }, [handleSubmit, debouncedFormSave]);
 
   // Save on unmount if there are unsaved changes
   useEffect(

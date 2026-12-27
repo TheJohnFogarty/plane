@@ -15,7 +15,7 @@ import { Button } from "@plane/propel/button";
 import { TOAST_TYPE, setToast } from "@plane/propel/toast";
 import type { TIssue, TIssuePropertyValueErrors, TIssuePropertyValues } from "@plane/types";
 import { ToggleSwitch } from "@plane/ui";
-import { renderFormattedPayloadDate, getTabIndex } from "@plane/utils";
+import { getTabIndex } from "@plane/utils";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssueType } from "@/hooks/store/use-issue-type";
@@ -43,6 +43,7 @@ import { addPendingAttachments, uploadPendingIssueAttachments } from "@/helpers/
 import { InboxIssueDescription } from "./issue-description";
 import { InboxIssueProperties } from "./issue-properties";
 import { InboxIssueTitle } from "./issue-title";
+import { createDefaultIssueData } from "./default-issue-data";
 
 const fileService = new FileService();
 
@@ -52,18 +53,6 @@ type TInboxIssueCreateRoot = {
   handleModalClose: () => void;
   isDuplicateModalOpen: boolean;
   handleDuplicateIssueModal: (value: boolean) => void;
-};
-
-export const defaultIssueData: Partial<TIssue> = {
-  id: undefined,
-  name: "",
-  description_html: "",
-  priority: "none",
-  state_id: "",
-  label_ids: [],
-  assignee_ids: [],
-  start_date: renderFormattedPayloadDate(new Date()),
-  target_date: "",
 };
 
 export const InboxIssueCreateRoot = observer(function InboxIssueCreateRoot(props: TInboxIssueCreateRoot) {
@@ -90,7 +79,7 @@ export const InboxIssueCreateRoot = observer(function InboxIssueCreateRoot(props
   // states
   const [createMore, setCreateMore] = useState<boolean>(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
-  const [formData, setFormData] = useState<Partial<TIssue>>(defaultIssueData);
+  const [formData, setFormData] = useState<Partial<TIssue>>(createDefaultIssueData);
   const [issuePropertyValues, setIssuePropertyValues] = useState<TIssuePropertyValues>({});
   const [issuePropertyValueErrors, setIssuePropertyValueErrors] = useState<TIssuePropertyValueErrors>({});
   const handleFormData = useCallback(
@@ -222,7 +211,7 @@ export const InboxIssueCreateRoot = observer(function InboxIssueCreateRoot(props
         handleModalClose();
       } else {
         descriptionEditorRef?.current?.clearEditor();
-        setFormData(defaultIssueData);
+        setFormData(createDefaultIssueData());
         const nextTypeId = issueTypeStore.getDefaultIssueTypeId(projectId);
         if (nextTypeId) {
           setIssuePropertyValues(

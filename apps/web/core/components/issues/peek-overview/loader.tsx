@@ -9,12 +9,14 @@ import { Tooltip } from "@plane/propel/tooltip";
 import { Loader } from "@plane/ui";
 // hooks
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useTranslation } from "@plane/i18n";
 
 type TIssuePeekOverviewLoader = {
   removeRoutePeekId: () => void;
 };
 
 export function IssuePeekOverviewLoader(props: TIssuePeekOverviewLoader) {
+  const { t } = useTranslation();
   const { removeRoutePeekId } = props;
   // hooks
   const { isMobile } = usePlatformOS();
@@ -24,7 +26,7 @@ export function IssuePeekOverviewLoader(props: TIssuePeekOverviewLoader) {
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Tooltip tooltipContent="Close the peek view" isMobile={isMobile}>
-            <button onClick={removeRoutePeekId}>
+            <button aria-label={t("common.close_peek_view")} onClick={removeRoutePeekId}>
               <MoveRight className="h-4 w-4 text-tertiary hover:text-secondary" />
             </button>
           </Tooltip>

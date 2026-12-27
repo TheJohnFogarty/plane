@@ -9,6 +9,7 @@ import { Logo } from "@plane/propel/emoji-icon-picker";
 import { CloseIcon } from "@plane/propel/icons";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   handleRemove: (val: string) => void;
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export const AppliedProjectFilters = observer(function AppliedProjectFilters(props: Props) {
+  const { t } = useTranslation();
   const { handleRemove, values, editable } = props;
   // store hooks
   const { projectMap } = useProject();
@@ -36,6 +38,7 @@ export const AppliedProjectFilters = observer(function AppliedProjectFilters(pro
             <span className="normal-case">{projectDetails.name}</span>
             {editable && (
               <button
+                aria-label={`${t("remove")}: ${projectDetails.name}`}
                 type="button"
                 className="grid place-items-center text-tertiary hover:text-secondary"
                 onClick={() => handleRemove(projectId)}

@@ -29,6 +29,7 @@ export const FilterState = observer(function FilterState(props: Props) {
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
 
   const filterValue = inboxFilters?.state || [];
+  const filterValueMembership = new Set(filterValue ?? []);
 
   const appliedFiltersCount = filterValue?.length ?? 0;
 
@@ -59,7 +60,7 @@ export const FilterState = observer(function FilterState(props: Props) {
                 {filteredOptions.slice(0, itemsToRender).map((state) => (
                   <FilterOption
                     key={state?.id}
-                    isChecked={Boolean(filterValue?.includes(state?.id))}
+                    isChecked={Boolean(filterValueMembership.has(state?.id))}
                     onClick={() => handleInboxIssueFilters("state", handleFilterValue(state.id))}
                     icon={
                       <StateGroupIcon

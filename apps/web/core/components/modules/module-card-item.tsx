@@ -35,6 +35,7 @@ import { useModule } from "@/hooks/store/use-module";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   moduleId: string;
@@ -47,6 +48,7 @@ function handleCardLinkClick(e: React.MouseEvent<HTMLAnchorElement>) {
 }
 
 export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
+  const { t } = useTranslation();
   const { moduleId } = props;
   // refs
   const parentRef = useRef(null);
@@ -202,7 +204,7 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
                     handleModuleDetailsChange={handleModuleDetailsChange}
                   />
                 )}
-                <button onClick={openModuleOverview}>
+                <button aria-label={t("common.overview")} onClick={openModuleOverview}>
                   <Info className="h-4 w-4 text-placeholder" />
                 </button>
               </div>

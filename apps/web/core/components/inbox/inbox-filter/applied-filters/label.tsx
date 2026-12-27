@@ -10,12 +10,14 @@ import { CloseIcon } from "@plane/propel/icons";
 import { Tag } from "@plane/ui";
 import { useLabel } from "@/hooks/store/use-label";
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
+import { useTranslation } from "@plane/i18n";
 
 function LabelIcons({ color }: { color: string }) {
   return <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />;
 }
 
 export const InboxIssueAppliedFiltersLabel = observer(function InboxIssueAppliedFiltersLabel() {
+  const { t } = useTranslation();
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
   const { getLabelById } = useLabel();
@@ -42,6 +44,7 @@ export const InboxIssueAppliedFiltersLabel = observer(function InboxIssueApplied
             </div>
             <div className="truncate text-11">{optionDetail?.name}</div>
             <button
+              aria-label={`${t("remove")}: ${optionDetail.name}`}
               type="button"
               className="relative flex h-3 w-3 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden text-tertiary transition-all hover:text-secondary"
               onClick={() => handleInboxIssueFilters("labels", handleFilterValue(value))}
@@ -53,6 +56,7 @@ export const InboxIssueAppliedFiltersLabel = observer(function InboxIssueApplied
       })}
 
       <button
+        aria-label={t("common.clear_all")}
         type="button"
         className="relative flex h-3 w-3 flex-shrink-0 cursor-pointer items-center justify-center overflow-hidden text-tertiary transition-all hover:text-secondary"
         onClick={clearFilter}

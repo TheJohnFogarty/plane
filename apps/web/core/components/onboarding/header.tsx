@@ -16,6 +16,7 @@ import { useInstance } from "@/hooks/store/use-instance";
 import { useUser } from "@/hooks/store/user";
 // local imports
 import { SwitchAccountDropdown } from "./switch-account-dropdown";
+import { useTranslation } from "@plane/i18n";
 
 type OnboardingHeaderProps = {
   currentStep: EOnboardingSteps;
@@ -24,6 +25,7 @@ type OnboardingHeaderProps = {
 };
 
 export const OnboardingHeader = observer(function OnboardingHeader(props: OnboardingHeaderProps) {
+  const { t } = useTranslation();
   const { currentStep, updateCurrentStep, hasInvitations } = props;
   // store hooks
   const { data: user } = useUser();
@@ -79,7 +81,13 @@ export const OnboardingHeader = observer(function OnboardingHeader(props: Onboar
       <div className={cn("flex w-full items-center justify-between gap-6 px-6", canGoBack && "pr-6 pl-4")}>
         <div className="flex items-center gap-2.5">
           {canGoBack && (
-            <button onClick={handleStepBack} className="cursor-pointer" type="button" disabled={!canGoBack}>
+            <button
+              aria-label={t("common.go_back")}
+              onClick={handleStepBack}
+              className="cursor-pointer"
+              type="button"
+              disabled={!canGoBack}
+            >
               <ChevronLeftIcon className="size-6 text-placeholder" />
             </button>
           )}

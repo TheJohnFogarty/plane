@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useCallback, useMemo, useRef, useState } from "react";
 import { debounce } from "lodash-es";
 import { observer } from "mobx-react";
 import { Minimize2 } from "lucide-react";
@@ -19,6 +19,7 @@ import { STICKY_COLORS_LIST } from "../../editor/sticky-editor/color-palette";
 import { StickyDeleteModal } from "../delete-modal";
 import { StickyInput } from "./inputs";
 import { getRandomStickyColor, useStickyOperations } from "./use-operations";
+import { useTranslation } from "@plane/i18n";
 
 type TProps = {
   onClose?: () => void;
@@ -29,6 +30,7 @@ type TProps = {
   handleLayout?: () => void;
 };
 export const StickyNote = observer(function StickyNote(props: TProps) {
+  const { t } = useTranslation();
   const { onClose, workspaceSlug, className = "", stickyId, showToolbar, handleLayout } = props;
   // navigation
   // const pathName = usePathname();
@@ -39,12 +41,13 @@ export const StickyNote = observer(function StickyNote(props: TProps) {
   // sticky operations
   const { stickyOperations } = useStickyOperations({ workspaceSlug });
   // derived values
-  const fallbackStickyColor = useRef(getRandomStickyColor());
-  const stickyData: Partial<TSticky> = stickyId
-    ? stickies[stickyId]
-    : { background_color: fallbackStickyColor.current };
+  const [fallbackStickyColor] = useState(getRandomStickyColor);
+  const stickyData: Partial<TSticky> = stickyId ? stickies[stickyId] : { background_color: fallbackStickyColor };
   const stickyDataRef = useRef(stickyData);
-  stickyDataRef.current = stickyData;
+
+  useLayoutEffect(() => {
+    stickyDataRef.current = stickyData;
+  });
   // const isStickiesPage = pathName?.includes("stickies");
   const backgroundColor =
     STICKY_COLORS_LIST.find((c) => c.key === stickyData?.background_color)?.backgroundColor ||
@@ -93,7 +96,12 @@ export const StickyNote = observer(function StickyNote(props: TProps) {
       >
         {/* {isStickiesPage && <StickyItemDragHandle isDragging={false} />}{" "} */}
         {onClose && (
-          <button type="button" className="flex flex-shrink-0 justify-end p-2.5" onClick={onClose}>
+          <button
+            aria-label={t("close")}
+            type="button"
+            className="flex flex-shrink-0 justify-end p-2.5"
+            onClick={onClose}
+          >
             <Minimize2 className="size-4" />
           </button>
         )}

@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { mutate } from "swr";
 import { WORKSPACE_INTEGRATIONS } from "@plane/constants";
@@ -32,7 +32,9 @@ const useIntegrationPopup = ({
 
   const popup = useRef<Window | null>(null);
 
-  const checkPopup = () => {
+  useEffect(() => {
+    if (!authLoader) return;
+
     const check = setInterval(() => {
       if (!popup.current || popup.current.closed) {
         clearInterval(check);
@@ -44,7 +46,9 @@ const useIntegrationPopup = ({
         }
       }
     }, 1000);
-  };
+
+    return () => clearInterval(check);
+  }, [authLoader, workspaceSlug]);
 
   const openPopup = () => {
     if (!provider) return null;
@@ -69,7 +73,6 @@ const useIntegrationPopup = ({
       setAuthLoader(false);
       return;
     }
-    checkPopup();
     setAuthLoader(true);
   };
 

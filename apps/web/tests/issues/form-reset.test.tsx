@@ -10,7 +10,9 @@ import userEvent from "@testing-library/user-event";
 import { useForm } from "react-hook-form";
 import { afterEach, describe, expect, it } from "vitest";
 import type { TIssue } from "@plane/types";
-import { useIssueFormReset } from "@/components/issues/issue-modal/use-issue-form-reset";
+import { DEFAULT_WORK_ITEM_FORM_VALUES } from "@plane/constants";
+import { getUpdateFormDataForReset } from "@plane/utils";
+import { useIssueFormReset, useIssueProjectChange } from "@/components/issues/issue-modal/use-issue-form-reset";
 
 afterEach(cleanup);
 
@@ -74,5 +76,71 @@ describe("issue form initialization", () => {
     await user.type(screen.getByRole("textbox", { name: "Title" }), " edited");
     rerender(<FormHarness name="Initial" resetKey="next" />);
     expect((screen.getByRole("textbox", { name: "Title" }) as HTMLInputElement).value).toBe("Initial");
+  });
+});
+
+function ProjectChangeHarness() {
+  const [, forceRerender] = useState(0);
+  const {
+    register,
+    reset,
+    watch,
+    getValues,
+    setValue,
+    formState: { isDirty },
+  } = useForm<TIssue>({ defaultValues: { ...DEFAULT_WORK_ITEM_FORM_VALUES, project_id: "project-one" } });
+  const projectId = watch("project_id");
+  useIssueProjectChange(projectId, () => {
+    if (isDirty) reset(getUpdateFormDataForReset(projectId, getValues()));
+  });
+
+  return (
+    <form>
+      <input aria-label="Title" {...register("name")} />
+      <select aria-label="Project" {...register("project_id")}>
+        <option value="project-one">First project</option>
+        <option value="project-two">Second project</option>
+      </select>
+      <button type="button" onClick={() => setValue("assignee_ids", ["member-one"], { shouldDirty: true })}>
+        Assign member
+      </button>
+      <button type="button" onClick={() => setValue("label_ids", ["label-one"], { shouldDirty: true })}>
+        Add label
+      </button>
+      <button type="button" onClick={() => forceRerender((value) => value + 1)}>
+        Refresh context
+      </button>
+      <output data-testid="assignees">{watch("assignee_ids")?.join(",")}</output>
+      <output data-testid="labels">{watch("label_ids")?.join(",")}</output>
+    </form>
+  );
+}
+
+describe("issue project changes", () => {
+  it("retains a title, assignee and label through edits and context rerenders", async () => {
+    const user = userEvent.setup();
+    render(<ProjectChangeHarness />);
+    await user.type(screen.getByRole("textbox", { name: "Title" }), "Keep selected fields");
+    await user.click(screen.getByRole("button", { name: "Assign member" }));
+    await user.click(screen.getByRole("button", { name: "Add label" }));
+    await user.click(screen.getByRole("button", { name: "Refresh context" }));
+    expect((screen.getByRole("textbox", { name: "Title" }) as HTMLInputElement).value).toBe("Keep selected fields");
+    expect(screen.getByTestId("assignees").textContent).toBe("member-one");
+    expect(screen.getByTestId("labels").textContent).toBe("label-one");
+  });
+
+  it("clears project-specific selections on a real project switch while retaining the title", async () => {
+    const user = userEvent.setup();
+    render(<ProjectChangeHarness />);
+    await user.type(screen.getByRole("textbox", { name: "Title" }), "Move this work item");
+    await user.click(screen.getByRole("button", { name: "Assign member" }));
+    await user.click(screen.getByRole("button", { name: "Add label" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Project" }), "project-two");
+    expect((screen.getByRole("textbox", { name: "Title" }) as HTMLInputElement).value).toBe("Move this work item");
+    expect(screen.getByTestId("assignees").textContent).toBe("");
+    expect(screen.getByTestId("labels").textContent).toBe("");
+    // Further edits in the new project must not reset selections again.
+    await user.click(screen.getByRole("button", { name: "Assign member" }));
+    expect(screen.getByTestId("assignees").textContent).toBe("member-one");
   });
 });

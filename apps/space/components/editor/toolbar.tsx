@@ -78,6 +78,7 @@ export function IssueCommentToolbar(props: Props) {
                     }
                   >
                     <button
+                      aria-label={item.name}
                       type="button"
                       onClick={() => executeCommand(item)}
                       className={cn(

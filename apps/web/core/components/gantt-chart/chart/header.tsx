@@ -76,6 +76,7 @@ export const GanttChartHeader = observer(function GanttChartHeader(props: Props)
       )}
 
       <button
+        aria-label={fullScreenMode ? "Exit full screen" : "Full screen"}
         type="button"
         className="flex items-center justify-center rounded-md border border-subtle bg-layer-transparent p-1 transition-all hover:bg-layer-transparent-hover"
         onClick={toggleFullScreenMode}

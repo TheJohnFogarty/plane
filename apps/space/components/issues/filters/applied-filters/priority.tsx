@@ -22,6 +22,7 @@ export function AppliedPriorityFilters(props: Props) {
           <PriorityIcon priority={priority} className={`h-3 w-3`} />
           {priority}
           <button
+            aria-label={`Remove ${priority} priority filter`}
             type="button"
             className="grid place-items-center text-tertiary hover:text-secondary"
             onClick={() => handleRemove(priority)}

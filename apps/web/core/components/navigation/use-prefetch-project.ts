@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useRef } from "react";
+import { useLayoutEffect, useCallback, useRef } from "react";
 import {
   PROJECT_DETAILS,
   PROJECT_LABELS,
@@ -49,17 +49,20 @@ export function usePrefetchProject(workspaceSlug: string) {
   // Keep store handles in refs so this callback identity stays stable and so
   // observers do not subscribe to fetched maps that only matter on hover.
   const routerStoreRef = useRef(routerStore);
-  routerStoreRef.current = routerStore;
   const stateStoreRef = useRef(stateStore);
-  stateStoreRef.current = stateStore;
   const issueTypeStoreRef = useRef(issueTypeStore);
-  issueTypeStoreRef.current = issueTypeStore;
   const issuesFilterRef = useRef(issuesFilter);
-  issuesFilterRef.current = issuesFilter;
   const issuesRef = useRef(issues);
-  issuesRef.current = issues;
   const getProjectUserPropertiesRef = useRef(getProjectUserProperties);
-  getProjectUserPropertiesRef.current = getProjectUserProperties;
+
+  useLayoutEffect(() => {
+    routerStoreRef.current = routerStore;
+    stateStoreRef.current = stateStore;
+    issueTypeStoreRef.current = issueTypeStore;
+    issuesFilterRef.current = issuesFilter;
+    issuesRef.current = issues;
+    getProjectUserPropertiesRef.current = getProjectUserProperties;
+  }, [routerStore, stateStore, issueTypeStore, issuesFilter, issues, getProjectUserProperties]);
 
   return useCallback(
     (projectId: string) => {

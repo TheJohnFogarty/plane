@@ -64,9 +64,11 @@ const ListLoaderItemRow = forwardRef(function ListLoaderItemRow(
 });
 ListLoaderItemRow.displayName = "ListLoaderItemRow";
 
+const EMPTY_GROUP_ISSUE_IDS: string[] = [];
+
 export const ListGroup = observer(function ListGroup(props: Props) {
   const {
-    groupIssueIds = [],
+    groupIssueIds = EMPTY_GROUP_ISSUE_IDS,
     group,
     groupBy,
     displayProperties,

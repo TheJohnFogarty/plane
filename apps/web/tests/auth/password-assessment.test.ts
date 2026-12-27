@@ -13,7 +13,7 @@ import {
   mapZxcvbnSuggestion,
   mapZxcvbnWarning,
 } from "@plane/utils";
-import { passwordsMismatch } from "@/components/onboarding/steps/profile/set-password";
+import { passwordsMismatch } from "@/components/onboarding/steps/profile/password-validation";
 
 const fixtures = [
   { password: "Password1!", maxScore: 2, acceptable: false },

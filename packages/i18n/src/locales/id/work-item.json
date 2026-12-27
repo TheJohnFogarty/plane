@@ -195,6 +195,21 @@
       "implements": "Menerapkan",
       "implemented_by": "Diterapkan oleh"
     },
+    "blocked": {
+      "banner": {
+        "single_state": "Diblokir oleh {count, plural, one {# item kerja} other {# item kerja}} dengan status {state}",
+        "mixed": "Diblokir oleh {count, plural, one {# item kerja yang belum selesai} other {# item kerja yang belum selesai}}"
+      },
+      "completion_refused": {
+        "title": "Item kerja diblokir",
+        "message": "Item ini tidak dapat diselesaikan sampai item kerja yang memblokirnya selesai."
+      },
+      "circular": {
+        "title": "Pemblokiran melingkar",
+        "message": "Hubungan ini akan membuat item kerja saling memblokir secara melingkar."
+      },
+      "relation_failed": "Hubungan tidak dapat ditambahkan. Silakan coba lagi."
+    },
     "copy_link": "Salin tautan item kerja",
     "delete": {
       "label": "Hapus item kerja",

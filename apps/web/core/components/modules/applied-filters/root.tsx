@@ -80,6 +80,7 @@ export function ModuleAppliedFiltersList(props: Props) {
                 )}
                 {isEditingAllowed && (
                   <button
+                    aria-label={`${t("remove")}: ${filterKey}`}
                     type="button"
                     className="grid place-items-center text-tertiary hover:text-secondary"
                     onClick={() => handleRemoveFilter(filterKey, null)}
@@ -102,6 +103,7 @@ export function ModuleAppliedFiltersList(props: Props) {
                 Favorite
                 {isEditingAllowed && (
                   <button
+                    aria-label={t("remove_from_favorites")}
                     type="button"
                     className="grid place-items-center text-tertiary hover:text-secondary"
                     onClick={() =>

@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useEffect, useRef } from "react";
 // plane imports
 import { Tooltip } from "@plane/propel/tooltip";
 import { cn } from "@plane/propel/utils";
@@ -25,8 +25,11 @@ export function FilterItemContainer(props: FilterItemContainerProps) {
   const itemRef = useRef<HTMLDivElement>(null);
   const showTransitionRef = useRef(showTransition);
   const conditionValueRef = useRef(conditionValue);
-  showTransitionRef.current = showTransition;
-  conditionValueRef.current = conditionValue;
+
+  useLayoutEffect(() => {
+    showTransitionRef.current = showTransition;
+    conditionValueRef.current = conditionValue;
+  }, [showTransition, conditionValue]);
 
   // effects
   useEffect(() => {

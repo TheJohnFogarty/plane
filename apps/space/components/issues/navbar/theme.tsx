@@ -18,6 +18,7 @@ export const NavbarTheme = observer(function NavbarTheme() {
 
   return (
     <button
+      aria-label={displayTheme === "light" ? "Switch to dark theme" : "Switch to light theme"}
       type="button"
       onClick={handleTheme}
       className="relative grid size-7 place-items-center rounded-sm bg-layer-transparent text-primary hover:bg-layer-transparent-hover"

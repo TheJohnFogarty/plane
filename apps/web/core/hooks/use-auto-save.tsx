@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useEffect, useRef } from "react";
 import { debounce } from "lodash-es";
 
 const AUTO_SAVE_TIME = 30000;
@@ -12,7 +12,10 @@ const AUTO_SAVE_TIME = 30000;
 const useAutoSave = (handleSaveDescription: () => void) => {
   const intervalIdRef = useRef<any>(null);
   const handleSaveDescriptionRef = useRef(handleSaveDescription);
-  handleSaveDescriptionRef.current = handleSaveDescription;
+
+  useLayoutEffect(() => {
+    handleSaveDescriptionRef.current = handleSaveDescription;
+  }, [handleSaveDescription]);
 
   // Set up the interval to run every 10 seconds
   useEffect(() => {
@@ -68,6 +71,7 @@ const useAutoSave = (handleSaveDescription: () => void) => {
 
     return () => {
       window.removeEventListener("keydown", handleSave);
+      debouncedSave.cancel();
     };
   }, []);
 };

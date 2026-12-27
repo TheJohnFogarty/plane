@@ -162,6 +162,7 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
       />
       <div className="flex items-center gap-4">
         <button
+          aria-label={userAvatar ? "Change image" : "Upload image"}
           className="flex size-12 items-center justify-center rounded-full bg-accent-primary text-18 font-semibold text-on-color"
           type="button"
           onClick={() => setIsImageUploadModalOpen(true)}
@@ -176,7 +177,6 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
             <>{watch("first_name")[0] ?? "R"}</>
           )}
         </button>
-        <input type="file" className="hidden" id="profile-image-input" />
         <button
           className="flex items-center gap-1.5 px-2 py-1 text-13 text-tertiary hover:text-secondary"
           type="button"
@@ -215,7 +215,6 @@ export const ProfileSetupStep = observer(function ProfileSetupStep({ handleStepC
                 type="text"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                autoFocus
                 className={cn(
                   "w-full rounded-md border border-strong bg-surface-1 px-3 py-2 text-secondary transition-all duration-200 placeholder:text-placeholder focus:border-transparent focus:ring-2 focus:ring-accent-strong focus:outline-none",
                   {

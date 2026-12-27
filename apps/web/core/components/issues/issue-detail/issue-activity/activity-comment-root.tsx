@@ -32,6 +32,8 @@ type TIssueActivityCommentRoot = {
   showAccessSpecifier?: boolean;
   disabled?: boolean;
   sortOrder: E_SORT_ORDER;
+  /** render only comments, dropping the always-visible default activity entries */
+  commentsOnly?: boolean;
 };
 
 export const IssueActivityCommentRoot = observer(function IssueActivityCommentRoot(props: TIssueActivityCommentRoot) {
@@ -45,6 +47,7 @@ export const IssueActivityCommentRoot = observer(function IssueActivityCommentRo
     projectId,
     disabled,
     sortOrder,
+    commentsOnly = false,
   } = props;
   const { t } = useTranslation();
   const [loadingMore, setLoadingMore] = useState(false);
@@ -74,7 +77,10 @@ export const IssueActivityCommentRoot = observer(function IssueActivityCommentRo
 
   if (!activityAndComments && !hasError) return <IssueActivityLoader />;
 
-  const filteredActivityAndComments = filterActivityOnSelectedFilters(activityAndComments ?? [], selectedFilters);
+  const filteredActivityAndComments = filterActivityOnSelectedFilters(
+    activityAndComments ?? [],
+    selectedFilters
+  ).filter((activityComment) => !commentsOnly || activityComment.activity_type === "COMMENT");
 
   return (
     <div>

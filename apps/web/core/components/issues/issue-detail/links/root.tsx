@@ -16,6 +16,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // local imports
 import { IssueLinkCreateUpdateModal } from "./create-update-link-modal";
 import { IssueLinkList } from "./links";
+import { useTranslation } from "@plane/i18n";
 
 export type TLinkOperations = {
   create: (data: Partial<TIssueLink>) => Promise<void>;
@@ -31,6 +32,7 @@ export type TIssueLinkRoot = {
 };
 
 export function IssueLinkRoot(props: TIssueLinkRoot) {
+  const { t } = useTranslation();
   // props
   const { workspaceSlug, projectId, issueId, disabled = false } = props;
   // hooks
@@ -125,6 +127,7 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           <h4>Links</h4>
           {!disabled && (
             <button
+              aria-label={t("add_link")}
               type="button"
               className={`grid h-7 w-7 place-items-center rounded-sm p-1 duration-300 outline-none hover:bg-surface-2 ${
                 disabled ? "cursor-not-allowed" : "cursor-pointer"

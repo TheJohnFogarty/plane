@@ -69,6 +69,8 @@ export type TBaseIssue = {
 
   project_id: string | null;
   parent_id: string | null;
+  /** Parent id when the parent is an Epic, else null. Derived by the server; drives group-by epic. */
+  epic_id?: string | null;
   cycle_id: string | null;
   module_ids: string[] | null;
   type_id: string | null;

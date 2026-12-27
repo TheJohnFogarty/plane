@@ -175,7 +175,6 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
                       "border-danger-strong": errors.name,
                     }
                   )}
-                  autoFocus
                 />
               </div>
             )}
@@ -261,6 +260,7 @@ export const WorkspaceCreateStep = observer(function WorkspaceCreateStep({
                     const isSelected = value === size;
                     return (
                       <button
+                        type="button"
                         key={size}
                         onClick={(e) => {
                           e.preventDefault();

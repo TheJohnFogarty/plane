@@ -60,6 +60,7 @@ export function InstanceImageConfigForm(props: IInstanceImageConfigForm) {
             <>
               You will find your access key in your Unsplash developer console.&nbsp;
               <a
+                aria-label="Learn more about Unsplash developer accounts"
                 href="https://unsplash.com/documentation#creating-a-developer-account"
                 target="_blank"
                 className="text-accent-primary hover:underline"

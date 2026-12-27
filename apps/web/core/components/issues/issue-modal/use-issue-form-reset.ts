@@ -31,3 +31,14 @@ export function useIssueFormReset(
     if (data) reset({ ...DEFAULT_WORK_ITEM_FORM_VALUES, ...data, project_id: data.project_id ?? projectId });
   }, [data, projectId, reset, resetProperties]);
 }
+
+/** Run project-specific resets after a project switch, never after field edits. */
+export function useIssueProjectChange(projectId: string | null | undefined, onProjectChange: () => void) {
+  const previousProjectId = useRef(projectId);
+
+  useEffect(() => {
+    if (previousProjectId.current === projectId) return;
+    previousProjectId.current = projectId;
+    onProjectChange();
+  }, [projectId, onProjectChange]);
+}

@@ -33,6 +33,7 @@ export const AppliedStateFilters = observer(function AppliedStateFilters(props: 
             <StateGroupIcon color={stateDetails.color} stateGroup={stateDetails.group} size={EIconSize.SM} />
             {stateDetails.name}
             <button
+              aria-label={`Remove ${stateDetails.name} state filter`}
               type="button"
               className="grid place-items-center text-tertiary hover:text-secondary"
               onClick={() => handleRemove(stateId)}

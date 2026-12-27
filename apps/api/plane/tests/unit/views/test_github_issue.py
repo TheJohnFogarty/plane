@@ -131,9 +131,77 @@ class TestGithubClientListMethods:
         ):
             client = GitHubAppClient(installation_id="1")
         with patch.object(client, "request", return_value=[{"name": "main", "protected": True}]) as mock_req:
-            result = client.list_branches("owner", "repo", per_page=50)
-        mock_req.assert_called_once_with("GET", "/repos/owner/repo/branches?per_page=50")
-        assert result[0]["name"] == "main"
+            branches, truncated = client.list_branches("owner", "repo", per_page=50)
+        mock_req.assert_called_once_with("GET", "/repos/owner/repo/branches?per_page=50&page=1")
+        assert branches[0]["name"] == "main"
+        assert truncated is False
+
+    def test_list_branches_fetches_next_page_when_full(self):
+        with patch(
+            "plane.utils.github.client._get_github_app_config",
+            return_value={
+                "app_id": "1",
+                "private_key": "",
+                "client_id": "",
+                "client_secret": "",
+                "webhook_secret": "",
+                "app_name": "test",
+            },
+        ):
+            client = GitHubAppClient(installation_id="1")
+
+        def _pages(_method, path):
+            if "page=1" in path:
+                return [{"name": "b0"}, {"name": "b1"}]
+            if "page=2" in path:
+                return [{"name": "last"}]
+            return []
+
+        with patch.object(client, "request", side_effect=_pages) as mock_req:
+            branches, truncated = client.list_branches("owner", "repo", per_page=2)
+        assert mock_req.call_count == 2
+        mock_req.assert_any_call("GET", "/repos/owner/repo/branches?per_page=2&page=1")
+        mock_req.assert_any_call("GET", "/repos/owner/repo/branches?per_page=2&page=2")
+        assert [branch["name"] for branch in branches] == ["b0", "b1", "last"]
+        assert truncated is False
+
+    def test_list_branches_truncates_after_max_pages(self):
+        with patch(
+            "plane.utils.github.client._get_github_app_config",
+            return_value={
+                "app_id": "1",
+                "private_key": "",
+                "client_id": "",
+                "client_secret": "",
+                "webhook_secret": "",
+                "app_name": "test",
+            },
+        ):
+            client = GitHubAppClient(installation_id="1")
+        full_page = [{"name": f"b{index}"} for index in range(100)]
+        with patch.object(client, "request", return_value=full_page) as mock_req:
+            branches, truncated = client.list_branches("owner", "repo")
+        assert mock_req.call_count == 20
+        mock_req.assert_any_call("GET", "/repos/owner/repo/branches?per_page=100&page=20")
+        assert len(branches) == 2000
+        assert truncated is True
+
+    def test_list_branches_clamps_per_page(self):
+        with patch(
+            "plane.utils.github.client._get_github_app_config",
+            return_value={
+                "app_id": "1",
+                "private_key": "",
+                "client_id": "",
+                "client_secret": "",
+                "webhook_secret": "",
+                "app_name": "test",
+            },
+        ):
+            client = GitHubAppClient(installation_id="1")
+        with patch.object(client, "request", return_value=[{"name": "main"}]) as mock_req:
+            client.list_branches("owner", "repo", per_page=200)
+        mock_req.assert_called_once_with("GET", "/repos/owner/repo/branches?per_page=100&page=1")
 
     def test_list_pull_requests_calls_api(self):
         with patch(
@@ -203,7 +271,7 @@ class TestGithubClientListMethods:
         ):
             client = GitHubAppClient(installation_id="1")
         with patch.object(client, "request", return_value=None):
-            assert client.list_branches("o", "r") == []
+            assert client.list_branches("o", "r") == ([], False)
             assert client.list_pull_requests("o", "r") == []
 
     def test_list_account_repositories_sorts_by_pushed(self):
@@ -782,10 +850,13 @@ class TestIssueGithubDevelopmentLink:
     def test_list_branches_remote(self, github_dev_context):
         ctx = github_dev_context
         mock_client = _attach_repository_lookup(MagicMock(), ctx["repo"])
-        mock_client.list_branches.return_value = [
-            {"name": "main", "protected": True, "commit": {"sha": "aaa"}},
-            {"name": "feat-login", "protected": False, "commit": {"sha": "bbb"}},
-        ]
+        mock_client.list_branches.return_value = (
+            [
+                {"name": "main", "protected": True, "commit": {"sha": "aaa"}},
+                {"name": "feat-login", "protected": False, "commit": {"sha": "bbb"}},
+            ],
+            False,
+        )
         with patch(
             "plane.app.views.integration.github_issue._get_client_for_project",
             return_value=mock_client,
@@ -800,6 +871,7 @@ class TestIssueGithubDevelopmentLink:
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data["branches"]) == 1
         assert response.data["branches"][0]["name"] == "feat-login"
+        assert response.data["truncated"] is False
 
     def test_list_pull_requests_requires_install(self, github_dev_context):
         ctx = github_dev_context

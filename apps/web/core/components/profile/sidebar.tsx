@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { Disclosure, Transition } from "@headlessui/react";
@@ -70,7 +70,10 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
   ];
 
   const profileSidebarCollapsedRef = useRef(profileSidebarCollapsed);
-  profileSidebarCollapsedRef.current = profileSidebarCollapsed;
+
+  useLayoutEffect(() => {
+    profileSidebarCollapsedRef.current = profileSidebarCollapsed;
+  }, [profileSidebarCollapsed]);
 
   useEffect(() => {
     const handleToggleProfileSidebar = () => {

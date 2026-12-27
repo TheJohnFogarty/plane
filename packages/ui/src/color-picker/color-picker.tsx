@@ -34,6 +34,7 @@ export function ColorPicker(props: ColorPickerProps) {
       <input
         ref={inputRef}
         type="color"
+        aria-label="Choose color"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="invisible absolute inset-0 size-4"

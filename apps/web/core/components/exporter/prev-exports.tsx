@@ -48,8 +48,11 @@ export const PrevExports = observer(function PrevExports(props: Props) {
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
-    await mutate(EXPORT_SERVICES_LIST(workspaceSlug, `${cursor}`, `${per_page}`));
-    setRefreshing(false);
+    try {
+      await mutate(EXPORT_SERVICES_LIST(workspaceSlug, `${cursor}`, `${per_page}`));
+    } finally {
+      setRefreshing(false);
+    }
   }, [workspaceSlug, cursor, per_page]);
 
   useEffect(() => {

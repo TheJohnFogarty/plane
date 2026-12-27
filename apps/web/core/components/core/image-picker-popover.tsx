@@ -23,6 +23,7 @@ import { Input, Loader } from "@plane/ui";
 // helpers
 import { STATIC_COVER_IMAGES, getCoverImageDisplayURL } from "@/helpers/cover-image.helper";
 // hooks
+import { useObjectURL } from "@/hooks/use-object-url";
 import { useInstance } from "@/hooks/store/use-instance";
 import { useDropdownKeyDown } from "@/hooks/use-dropdown-key-down";
 // services
@@ -52,6 +53,7 @@ export const ImagePickerPopover = observer(function ImagePickerPopover(props: Pr
   const { label, value, control, onChange, disabled = false, tabIndex, isProfileCover = false, projectId } = props;
   // states
   const [image, setImage] = useState<File | null>(null);
+  const imagePreview = useObjectURL(image);
   const [isImageUploading, setIsImageUploading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [searchParams, setSearchParams] = useState("");
@@ -319,7 +321,7 @@ export const ImagePickerPopover = observer(function ImagePickerPopover(props: Pr
                         {image !== null || (value && value !== "") ? (
                           <>
                             <img
-                              src={image ? URL.createObjectURL(image) : getCoverImageDisplayURL(value, "")}
+                              src={image ? imagePreview : getCoverImageDisplayURL(value, "")}
                               alt="Selected cover"
                               className="h-full w-full rounded-lg object-cover"
                             />

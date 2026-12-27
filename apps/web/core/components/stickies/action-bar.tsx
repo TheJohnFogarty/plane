@@ -63,6 +63,7 @@ export const StickyActionBar = observer(function StickyActionBar() {
       >
         <Tooltip tooltipContent="All stickies" isMobile={false} position="left">
           <button
+            aria-label={"All stickies"}
             className="btn btn--icon shadow-sm flex h-10 w-10 items-center justify-center rounded-full bg-surface-1"
             onClick={() => toggleAllStickiesModal(true)}
           >
@@ -92,6 +93,7 @@ export const StickyActionBar = observer(function StickyActionBar() {
             disabled={showRecentSticky}
           >
             <button
+              aria-label={"Open recent sticky"}
               className="btn btn--icon shadow-sm flex h-10 w-10 items-center justify-center rounded-full bg-surface-1"
               onClick={() => setShowRecentSticky(true)}
               style={{ color: recentStickyBackgroundColor }}
@@ -102,6 +104,7 @@ export const StickyActionBar = observer(function StickyActionBar() {
         )}
         <Tooltip tooltipContent="Add sticky" isMobile={false} position="left">
           <button
+            aria-label={"Add sticky"}
             className="btn btn--icon shadow-sm flex h-10 w-10 items-center justify-center rounded-full bg-surface-1"
             onClick={() => {
               updateActiveStickyId("");
@@ -115,6 +118,7 @@ export const StickyActionBar = observer(function StickyActionBar() {
       </div>
 
       <button
+        aria-label={isExpanded ? "Close sticky actions" : "Open sticky actions"}
         className={`btn btn--icon shadow-sm flex h-10 w-10 items-center justify-center rounded-full bg-surface-1 transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}
         onClick={() => setIsExpanded(!isExpanded)}
       >

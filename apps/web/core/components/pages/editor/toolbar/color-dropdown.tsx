@@ -72,6 +72,7 @@ export const ColorDropdown = memo(function ColorDropdown(props: Props) {
               <div className="flex items-center gap-2">
                 {COLORS_LIST.map((color) => (
                   <button
+                    aria-label={`Text color: ${color.key}`}
                     key={color.key}
                     type="button"
                     className="size-6 flex-shrink-0 rounded-sm border-[0.5px] border-strong-1 transition-opacity hover:opacity-60"
@@ -82,6 +83,7 @@ export const ColorDropdown = memo(function ColorDropdown(props: Props) {
                   />
                 ))}
                 <button
+                  aria-label={"Reset text color"}
                   type="button"
                   className="grid size-6 flex-shrink-0 place-items-center rounded-sm border-[0.5px] border-strong-1 text-tertiary transition-colors hover:bg-layer-1"
                   onClick={() => handleColorSelect("text-color", undefined)}
@@ -95,6 +97,7 @@ export const ColorDropdown = memo(function ColorDropdown(props: Props) {
               <div className="flex items-center gap-2">
                 {COLORS_LIST.map((color) => (
                   <button
+                    aria-label={`Background color: ${color.key}`}
                     key={color.key}
                     type="button"
                     className="size-6 flex-shrink-0 rounded-sm border-[0.5px] border-strong-1 transition-opacity hover:opacity-60"
@@ -105,6 +108,7 @@ export const ColorDropdown = memo(function ColorDropdown(props: Props) {
                   />
                 ))}
                 <button
+                  aria-label={"Reset background color"}
                   type="button"
                   className="grid size-6 flex-shrink-0 place-items-center rounded-sm border-[0.5px] border-strong-1 text-tertiary transition-colors hover:bg-layer-1"
                   onClick={() => handleColorSelect("background-color", undefined)}

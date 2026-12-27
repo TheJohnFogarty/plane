@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { useObjectURL } from "@/hooks/use-object-url";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { useDropzone } from "react-dropzone";
@@ -36,6 +37,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
   const { handleRemove, isOpen, onClose, onSuccess, value } = props;
   // states
   const [image, setImage] = useState<File | null>(null);
+  const previewURL = useObjectURL(image);
   const [isRemoving, setIsRemoving] = useState(false);
   const [isImageUploading, setIsImageUploading] = useState(false);
   // router
@@ -129,7 +131,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
                     Edit
                   </button>
                   <img
-                    src={image ? URL.createObjectURL(image) : value ? getFileURL(value) : ""}
+                    src={image ? previewURL : value ? getFileURL(value) : undefined}
                     alt="Workspace logo preview"
                     className="absolute top-0 left-0 h-full w-full rounded-md object-cover"
                   />

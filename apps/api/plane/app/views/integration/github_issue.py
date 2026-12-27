@@ -466,11 +466,11 @@ class IssueGithubDevelopmentEndpoint(BaseAPIView):
 
         try:
             if list_kind == "branches":
-                items = client.list_branches(repository.owner, repository.name)
+                items, truncated = client.list_branches(repository.owner, repository.name)
                 slim = [_slim_branch(b) for b in items]
                 if query:
                     slim = [b for b in slim if query in (b.get("name") or "").lower()]
-                return Response({"branches": slim}, status=status.HTTP_200_OK)
+                return Response({"branches": slim, "truncated": truncated}, status=status.HTTP_200_OK)
 
             items = client.list_pull_requests(repository.owner, repository.name, state="open")
             slim = [_slim_pull_request(p) for p in items]
@@ -626,7 +626,7 @@ class IssueGithubDevelopmentEndpoint(BaseAPIView):
         return Response(
             {
                 **serializer.data,
-                "checkout_command": f"git fetch origin {branch_name} && git checkout {branch_name}",
+                "checkout_command": f"git fetch origin {branch_name}; git checkout {branch_name}",
             },
             status=status.HTTP_201_CREATED,
         )

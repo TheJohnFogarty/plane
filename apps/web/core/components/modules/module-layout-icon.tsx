@@ -17,15 +17,16 @@ interface ILayoutIcon {
   withContainer?: boolean;
 }
 
+const icons = {
+  list: ListLayoutIcon,
+  board: GridLayoutIcon,
+  gantt: TimelineLayoutIcon,
+};
+
 export function ModuleLayoutIcon(props: ILayoutIcon) {
   const { layoutType, className = "", containerClassName = "", size = 14, withContainer = false } = props;
 
   // get Layout icon
-  const icons = {
-    list: ListLayoutIcon,
-    board: GridLayoutIcon,
-    gantt: TimelineLayoutIcon,
-  };
   const Icon = icons[layoutType ?? "list"];
 
   if (!Icon) return null;

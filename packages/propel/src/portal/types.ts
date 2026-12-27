@@ -20,6 +20,8 @@ export interface PortalWrapperProps extends BasePortalProps {
 }
 
 export interface ModalPortalProps extends BasePortalProps {
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
   isOpen: boolean;
   onClose?: () => void;
   portalId?: string;

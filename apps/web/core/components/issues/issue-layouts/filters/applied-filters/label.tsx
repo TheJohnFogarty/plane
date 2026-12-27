@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 // icons
 import { CloseIcon } from "@plane/propel/icons";
 import type { IIssueLabel } from "@plane/types";
+import { useTranslation } from "@plane/i18n";
 // types
 
 type Props = {
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export const AppliedLabelsFilters = observer(function AppliedLabelsFilters(props: Props) {
+  const { t } = useTranslation();
   const { handleRemove, labels, values, editable } = props;
 
   return (
@@ -39,6 +41,7 @@ export const AppliedLabelsFilters = observer(function AppliedLabelsFilters(props
             <span className="normal-case">{labelDetails.name}</span>
             {editable && (
               <button
+                aria-label={`${t("remove")}: ${labelDetails.name}`}
                 type="button"
                 className="grid place-items-center text-tertiary hover:text-secondary"
                 onClick={() => handleRemove(labelId)}

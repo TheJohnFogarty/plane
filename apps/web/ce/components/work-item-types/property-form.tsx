@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { TIssueProperty, TIssuePropertyOption, TIssuePropertySettings, TIssuePropertyType } from "@plane/types";
@@ -107,6 +108,7 @@ function normalizeInitialValues(
 }
 
 export function PropertyForm(props: Props) {
+  const { t } = useTranslation();
   const { mode, initialValues, disabled, loading, onSubmit, onCancel } = props;
   const [values, setValues] = useState<TPropertyFormValues>(() => normalizeInitialValues(mode, initialValues));
   const [error, setError] = useState<string | null>(null);
@@ -281,6 +283,7 @@ export function PropertyForm(props: Props) {
                 className="flex-1"
               />
               <button
+                aria-label={t("common.remove")}
                 type="button"
                 disabled={disabled || loading || values.options.length <= 1}
                 onClick={() =>

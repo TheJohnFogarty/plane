@@ -82,6 +82,7 @@ export function BubbleMenuLinkSelector(props: Props) {
           })}
         >
           <input
+            aria-label="Link URL"
             ref={inputRef}
             type="url"
             placeholder="Enter or paste a link"
@@ -101,7 +102,8 @@ export function BubbleMenuLinkSelector(props: Props) {
           {editor.getAttributes("link").href ? (
             <button
               type="button"
-              className="grid place-items-center rounded-xs p-1 text-danger-primary transition-all hover:bg-danger-subtle-hover"
+              aria-label="Remove link"
+              className="grid place-items-center rounded-xs p-1 text-danger-primary transition-colors hover:bg-danger-subtle-hover"
               onClick={(e) => {
                 unsetLinkEditor(editor);
                 e.stopPropagation();
@@ -113,7 +115,8 @@ export function BubbleMenuLinkSelector(props: Props) {
           ) : (
             <button
               type="button"
-              className="grid aspect-square h-full place-items-center rounded-xs p-1 text-tertiary transition-all hover:bg-layer-1"
+              aria-label="Apply link"
+              className="grid aspect-square h-full place-items-center rounded-xs p-1 text-tertiary transition-colors hover:bg-layer-1"
               onClick={(e) => {
                 e.stopPropagation();
                 handleLinkSubmit();

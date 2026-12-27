@@ -194,7 +194,10 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                         <CustomSearchSelect
                           value={value}
                           customButton={
-                            <button className="shadow-sm flex w-full items-center justify-between gap-1 rounded-md border border-subtle px-3 py-2 text-left text-13 text-secondary duration-300 hover:bg-layer-1 hover:text-primary focus:outline-none">
+                            <button
+                              type="button"
+                              className="shadow-sm flex w-full items-center justify-between gap-1 rounded-md border border-subtle px-3 py-2 text-left text-13 text-secondary duration-300 hover:bg-layer-1 hover:text-primary focus:outline-none"
+                            >
                               {value && value !== "" ? (
                                 <div className="flex items-center gap-2">
                                   <Avatar
@@ -274,6 +277,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                   {fields.length > 1 && (
                     <div className="flex-item flex w-6">
                       <button
+                        aria-label={t("common.remove")}
                         type="button"
                         className="place-items-center self-center rounded-sm"
                         onClick={() => remove(index)}

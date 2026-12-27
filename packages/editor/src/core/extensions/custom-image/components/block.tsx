@@ -198,7 +198,7 @@ export function CustomImageBlock(props: CustomImageBlockProps) {
       window.addEventListener("mousemove", handleResize);
       window.addEventListener("mouseup", handleResizeEnd);
       window.addEventListener("mouseleave", handleResizeEnd);
-      window.addEventListener("touchmove", handleResize);
+      window.addEventListener("touchmove", handleResize, { passive: true });
       window.addEventListener("touchend", handleResizeEnd);
 
       return () => {

@@ -6,9 +6,11 @@
 
 import { useMemo } from "react";
 import { useParams } from "react-router";
+import { useTranslation } from "@plane/i18n";
 import type { TSupportedFilterTypeForUpdate } from "@plane/constants";
 import type { IssuePaginationOptions, TIssue, TIssuesResponse, TLoader, TSupportedFilterForUpdate } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
+import { notifyBlockedCompletion } from "@/components/issues/blocked-work-item";
 import { bindCollectionOps } from "@/store/issue/helpers/collection-ops";
 import { useIssues } from "./store/use-issues";
 
@@ -57,6 +59,7 @@ export const useIssuesActions = (storeType: EIssuesStoreType): IssueActions => {
   );
 
   const { issues, issuesFilter } = useIssues(storeType);
+  const { t } = useTranslation();
 
   return useMemo(() => {
     const collection = bindCollectionOps(storeType, issues, issuesFilter, ids);
@@ -84,7 +87,12 @@ export const useIssuesActions = (storeType: EIssuesStoreType): IssueActions => {
     if (collection.updateIssue) {
       actions.updateIssue = async (projectId, issueId, data) => {
         if (!projectId) return;
-        return collection.updateIssue?.(projectId, issueId, data);
+        try {
+          await collection.updateIssue?.(projectId, issueId, data);
+        } catch (error) {
+          // the store has already rolled the change back; explain why instead of failing silently
+          if (!notifyBlockedCompletion(error, t)) throw error;
+        }
       };
     }
     if (collection.removeIssueFromView) {
@@ -106,5 +114,5 @@ export const useIssuesActions = (storeType: EIssuesStoreType): IssueActions => {
       };
     }
     return actions;
-  }, [ids, issues, issuesFilter, storeType]);
+  }, [ids, issues, issuesFilter, storeType, t]);
 };

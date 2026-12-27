@@ -68,11 +68,17 @@ export function AuthUniqueCodeForm(props: TAuthUniqueCodeForm) {
 
   useEffect(() => {
     if (csrfToken !== undefined) return;
-    const loadCsrfToken = async () => {
-      const data = await authService.requestCSRFToken();
-      if (data?.csrf_token) setCsrfToken(data.csrf_token);
-    };
-    void loadCsrfToken();
+    const controller = new AbortController();
+    void authService
+      .requestCSRFToken()
+      .then((data) => {
+        if (!controller.signal.aborted && data?.csrf_token) setCsrfToken(data.csrf_token);
+        return undefined;
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error("Failed to request CSRF token", error);
+      });
+    return () => controller.abort();
   }, [csrfToken]);
 
   const isRequestNewCodeDisabled = isRequestingNewCode || resendTimerCode > 0;
@@ -89,7 +95,7 @@ export function AuthUniqueCodeForm(props: TAuthUniqueCodeForm) {
       }}
       onError={() => setIsSubmitting(false)}
     >
-      <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
+      <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken ?? ""} />
       <input type="hidden" name="user_timezone" />
       <input type="hidden" value={uniqueCodeFormData.email} name="email" />
       <input type="hidden" value={nextPath} name="next_path" />

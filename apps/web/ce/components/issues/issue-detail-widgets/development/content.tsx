@@ -108,6 +108,7 @@ function BranchRow({
           </button>
           {branch.url ? (
             <a
+              aria-label={branch.url}
               href={branch.url}
               target="_blank"
               rel="noopener noreferrer"

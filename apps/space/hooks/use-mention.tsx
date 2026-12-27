@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * See the LICENSE file for details.
  */
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import useSWR from "swr";
 // plane imports
 import { UserService } from "@plane/services";
@@ -14,7 +14,9 @@ export const useMention = () => {
   const { data: user, isLoading: userDataLoading } = useSWR("currentUser", async () => userService.me());
 
   const userRef = useRef<IUser | undefined>(user);
-  userRef.current = user;
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   const waitForUserDate = async () =>
     new Promise<IUser>((resolve) => {

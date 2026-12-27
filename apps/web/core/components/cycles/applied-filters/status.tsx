@@ -37,6 +37,7 @@ export const AppliedStatusFilters = observer(function AppliedStatusFilters(props
             {statusDetails && t(statusDetails?.i18n_title)}
             {editable && (
               <button
+                aria-label={`${t("remove")}: ${statusDetails ? t(statusDetails.i18n_title) : status}`}
                 type="button"
                 className="grid place-items-center text-tertiary hover:text-secondary"
                 onClick={() => handleRemove(status)}

@@ -123,7 +123,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       message: "Project link copied to clipboard.",
     });
   };
-  const handleOpenInNewTab = () => window.open(`/${projectLink}`, "_blank");
+  const handleOpenInNewTab = () => window.open(`/${projectLink}`, "_blank", "noopener");
 
   const MENU_ITEMS: TContextMenuItem[] = [
     {
@@ -256,6 +256,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
             {!isArchived && (
               <div data-prevent-progress className="flex h-full flex-shrink-0 items-center gap-2">
                 <button
+                  aria-label={t("copy_link")}
                   className="flex h-6 w-6 items-center justify-center rounded-sm bg-white/10"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -341,6 +342,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
                     </div>
                   </button>
                   <button
+                    aria-label={t("common.delete")}
                     type="button"
                     className="flex items-center justify-center text-11 font-medium text-placeholder hover:text-secondary"
                     onClick={(e) => {

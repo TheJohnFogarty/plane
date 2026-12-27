@@ -19,6 +19,7 @@ import type { ToolbarMenuItem } from "@plane/editor";
 import { TOOLBAR_ITEMS } from "@plane/editor";
 // helpers
 import { ColorPalette } from "./color-palette";
+import { useTranslation } from "@plane/i18n";
 
 type Props = {
   executeCommand: (item: ToolbarMenuItem) => void;
@@ -30,6 +31,7 @@ type Props = {
 const toolbarItems = TOOLBAR_ITEMS.sticky;
 
 export function StickyEditorToolbar(props: Props) {
+  const { t } = useTranslation();
   const { executeCommand, editorRef, handleColorChange, handleDelete } = props;
 
   // State to manage active states of toolbar items
@@ -75,7 +77,13 @@ export function StickyEditorToolbar(props: Props) {
             </p>
           }
         >
-          <button type="button" onClick={() => setShowColorPalette(!showColorPalette)} className="flex text-primary/50">
+          <button
+            aria-label={t("background_color")}
+            aria-expanded={showColorPalette}
+            type="button"
+            onClick={() => setShowColorPalette(!showColorPalette)}
+            className="flex text-primary/50"
+          >
             <Palette className="my-auto size-4" />
           </button>
         </Tooltip>
@@ -98,6 +106,8 @@ export function StickyEditorToolbar(props: Props) {
                       }
                     >
                       <button
+                        aria-label={item.name}
+                        aria-pressed={isItemActive}
                         type="button"
                         onClick={() => executeCommand(item)}
                         className={cn("grid aspect-square place-items-center rounded-xs p-0.5 text-primary/50", {})}
@@ -125,7 +135,12 @@ export function StickyEditorToolbar(props: Props) {
           </p>
         }
       >
-        <button type="button" onClick={handleDelete} className="my-auto text-primary/50">
+        <button
+          aria-label={t("stickies.delete")}
+          type="button"
+          onClick={handleDelete}
+          className="my-auto text-primary/50"
+        >
           <TrashIcon className="size-4" />
         </button>
       </Tooltip>

@@ -180,6 +180,7 @@ export const GroupItem = observer(function GroupItem(props: TGroupItem) {
           </div>
           {isEditingName && isEditable ? (
             <input
+              aria-label={t("name")}
               autoFocus
               value={nameDraft}
               onChange={(e) => setNameDraft(e.target.value)}
@@ -223,6 +224,7 @@ export const GroupItem = observer(function GroupItem(props: TGroupItem) {
             </button>
           )}
           <button
+            aria-label={t("common.add")}
             type="button"
             data-ph-element={STATE_TRACKER_ELEMENTS.STATE_GROUP_ADD_BUTTON}
             className={cn(

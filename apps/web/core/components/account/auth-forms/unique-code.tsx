@@ -95,7 +95,7 @@ export function AuthUniqueCodeForm(props: TAuthUniqueCodeForm) {
         setIsSubmitting(false);
       }}
     >
-      <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
+      <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken ?? ""} />
       <input type="hidden" name="user_timezone" />
       <input type="hidden" value={uniqueCodeFormData.email} name="email" />
       {nextPath && <input type="hidden" value={nextPath} name="next_path" />}

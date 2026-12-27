@@ -23,6 +23,7 @@ type Props = {
 
 export const FilterModule = observer(function FilterModule(props: Props) {
   const { appliedFilters, handleUpdate, searchQuery } = props;
+  const appliedFiltersMembership = new Set(appliedFilters ?? []);
   // hooks
   const { projectId } = useParams();
   const { getModuleById, getProjectModuleIds } = useModule();
@@ -67,7 +68,7 @@ export const FilterModule = observer(function FilterModule(props: Props) {
                 {sortedOptions.slice(0, itemsToRender).map((cycle) => (
                   <FilterOption
                     key={cycle.id}
-                    isChecked={Boolean(appliedFilters?.includes(cycle.id))}
+                    isChecked={Boolean(appliedFiltersMembership.has(cycle.id))}
                     onClick={() => handleUpdate(cycle.id)}
                     icon={<ModuleIcon className="h-3 w-3 flex-shrink-0" />}
                     title={cycle.name}

@@ -68,7 +68,12 @@ function Breadcrumbs({ className, children, onBack, isLoading = false }: Breadcr
         <>
           <div className="flex items-center gap-2.5 p-1">
             {onBack && (
-              <button type="button" onClick={onBack} className="border-0 bg-transparent p-0 text-secondary">
+              <button
+                type="button"
+                aria-label="Go back"
+                onClick={onBack}
+                className="border-0 bg-transparent p-0 text-secondary"
+              >
                 ...
               </button>
             )}

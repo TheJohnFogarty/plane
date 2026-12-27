@@ -33,7 +33,7 @@ export const IntakeFormsRoot = observer(function IntakeFormsRoot(props: Props) {
   const { fetchProjectLabels, getProjectLabels } = useLabel();
   const [mode, setMode] = useState<"list" | "create" | "edit">("list");
   const [editingForm, setEditingForm] = useState<TIntakeForm | null>(null);
-  const [builderState, setBuilderState] = useState<TBuilderState>(builderStateFromForm(null, null));
+  const [builderState, setBuilderState] = useState<TBuilderState>(() => builderStateFromForm(null, null));
   const [submitting, setSubmitting] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
 

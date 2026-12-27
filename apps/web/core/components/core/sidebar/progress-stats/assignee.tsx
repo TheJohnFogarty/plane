@@ -32,6 +32,7 @@ type TAssigneeStatComponent = {
 
 export const AssigneeStatComponent = observer(function AssigneeStatComponent(props: TAssigneeStatComponent) {
   const { distribution, isEditable, selectedAssigneeIds, handleAssigneeFiltersUpdate } = props;
+  const selectedAssigneeIdsMembership = new Set(selectedAssigneeIds ?? []);
   const { t } = useTranslation();
   return (
     <div>
@@ -51,7 +52,7 @@ export const AssigneeStatComponent = observer(function AssigneeStatComponent(pro
                 total={assignee?.total ?? 0}
                 {...(isEditable && {
                   onClick: () => handleAssigneeFiltersUpdate(assignee.id),
-                  selected: assignee.id ? selectedAssigneeIds.includes(assignee.id) : false,
+                  selected: assignee.id ? selectedAssigneeIdsMembership.has(assignee.id) : false,
                 })}
               />
             );

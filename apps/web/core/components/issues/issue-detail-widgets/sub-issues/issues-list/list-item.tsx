@@ -127,6 +127,8 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
                     </div>
                   ) : (
                     <button
+                      aria-label={issue.name}
+                      aria-expanded={subIssueHelpers.issue_visibility.includes(issue.id)}
                       type="button"
                       className="flex h-full w-full cursor-pointer items-center justify-center text-placeholder hover:text-tertiary"
                       onClick={async (e) => {
