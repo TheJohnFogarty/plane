@@ -28,6 +28,7 @@ import { IssueIdentifier } from "@/plane-web/components/issues/issue-details/iss
 // local components
 import { WorkItemPreviewCard } from "../../preview-card";
 import type { TRenderQuickActions } from "../list/list-view-types";
+import { IssueParentBadge } from "../properties/parent-badge";
 import type { CalendarStoreType } from "./base-calendar-root";
 
 type Props = {
@@ -57,6 +58,7 @@ export const CalendarIssueBlock = observer(
 
     const stateColor = getProjectStates(issue?.project_id)?.find((state) => state?.id == issue?.state_id)?.color || "";
     const projectIdentifier = getProjectIdentifierById(issue?.project_id);
+    const displayProperties = issuesFilter?.issueFilters?.displayProperties;
 
     // handlers
     const handleIssuePeekOverview = (workItem: TIssue) =>
@@ -116,7 +118,7 @@ export const CalendarIssueBlock = observer(
                 <div
                   ref={blockRef}
                   className={cn(
-                    "group/calendar-block flex h-10 w-full items-center justify-between gap-1.5 rounded-sm px-4 py-1.5 md:h-8 md:px-1",
+                    "group/calendar-block flex min-h-10 w-full items-center justify-between gap-1.5 rounded-sm px-4 py-1.5 md:min-h-8 md:px-1",
                     {
                       "border-accent-strong bg-surface-2 shadow-raised-200": isDragging,
                       "bg-surface-1 hover:bg-surface-2": !isDragging,
@@ -124,23 +126,28 @@ export const CalendarIssueBlock = observer(
                     }
                   )}
                 >
-                  <div className="flex h-full items-center gap-1.5 truncate">
+                  <div className="flex min-w-0 items-center gap-1.5 self-stretch">
                     <span
-                      className="h-full w-0.5 flex-shrink-0 rounded-sm"
+                      className="w-0.5 flex-shrink-0 self-stretch rounded-sm"
                       style={{
                         backgroundColor: stateColor,
                       }}
                     />
-                    {issue.project_id && (
-                      <IssueIdentifier
-                        issueId={issue.id}
-                        projectId={issue.project_id}
-                        size="xs"
-                        variant="tertiary"
-                        displayProperties={issuesFilter?.issueFilters?.displayProperties}
-                      />
-                    )}
-                    <div className="truncate text-13 font-medium md:text-11 md:font-regular">{issue.name}</div>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        {issue.project_id && (
+                          <IssueIdentifier
+                            issueId={issue.id}
+                            projectId={issue.project_id}
+                            size="xs"
+                            variant="tertiary"
+                            displayProperties={displayProperties}
+                          />
+                        )}
+                        <div className="truncate text-13 font-medium md:text-11 md:font-regular">{issue.name}</div>
+                      </div>
+                      {displayProperties?.parent !== false && <IssueParentBadge issue={issue} />}
+                    </div>
                   </div>
                   <div
                     className={cn("size-5 flex-shrink-0", {

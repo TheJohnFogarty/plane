@@ -37,6 +37,7 @@ from plane.db.models import (
     IssueProperty,
     IssuePropertyType,
     IssuePropertyValue,
+    IssueRelation,
     IssueSubscriber,
     IssueType,
     Label,
@@ -70,6 +71,7 @@ from plane.utils.slack.handlers import (
     handle_block_actions,
     handle_link_shared,
     handle_message_action,
+    handle_select_property_submission,
     handle_slash,
     view_submission_response,
 )
@@ -546,6 +548,58 @@ def test_open_in_plane_button_ignores_empty_value(slack_context):
             ],
         },
     )
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+def test_state_dialog_cannot_complete_a_blocked_work_item(slack_context):
+    project, issue = slack_context["project"], slack_context["issue"]
+    done = State.objects.create(name="Done", project=project, group="completed")
+    blocker = Issue.objects.create(
+        name="Blocker", project=project, workspace=slack_context["workspace"], state=slack_context["state"]
+    )
+    IssueRelation.objects.create(
+        issue=issue, related_issue=blocker, relation_type="blocked_by", project=project
+    )
+
+    client = MagicMock()
+    with patch("plane.utils.slack.handlers.bot_client", return_value=client):
+        handle_block_actions(
+            slack_context["connection"],
+            {
+                "user": {"id": "U123"},
+                "channel": {"id": "C1"},
+                "trigger_id": "trigger",
+                "actions": [{"action_id": "issue_overflow", "selected_option": {"value": f"state:{issue.id}"}}],
+            },
+            allow_trigger=True,
+        )
+    view = client.views_open.call_args.kwargs["view"]
+    payload = {
+        "user": {"id": "U123"},
+        "view": {
+            "callback_id": view["callback_id"],
+            "private_metadata": view["private_metadata"],
+            "state": {"values": {"state": {"state": {"selected_option": {"value": str(done.id)}}}}},
+        },
+    }
+
+    with (
+        patch("plane.utils.slack.handlers.post_ephemeral") as post_ephemeral,
+        patch("plane.utils.slack.handlers.emit_issue_updated") as emit_issue_updated,
+    ):
+        handle_select_property_submission(slack_context["connection"], payload)
+        issue.refresh_from_db()
+        assert issue.state_id == slack_context["state"].id
+        emit_issue_updated.assert_not_called()
+        assert post_ephemeral.call_args.args[1:3] == ("C1", "U123")
+        assert "blocked" in post_ephemeral.call_args.args[3]
+
+        Issue.objects.filter(pk=blocker.pk).update(state=done)
+        handle_select_property_submission(slack_context["connection"], payload)
+
+    issue.refresh_from_db()
+    assert issue.state_id == done.id
 
 
 @pytest.mark.unit

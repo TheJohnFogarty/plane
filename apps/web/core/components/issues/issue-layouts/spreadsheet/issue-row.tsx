@@ -42,6 +42,8 @@ import { useIssuesActions } from "@/hooks/use-issues-actions";
 import { IssueIdentifier } from "@/plane-web/components/issues/issue-details/issue-identifier";
 // local components
 import type { TRenderQuickActions } from "../list/list-view-types";
+import { WorkItemColorStripe } from "../properties/color-stripe";
+import { IssueParentBadge } from "../properties/parent-badge";
 import { bindStopPropagation, isIssueNew } from "../utils";
 import { IssueColumn } from "./issue-column";
 
@@ -383,8 +385,9 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
               }
             )}
           >
+            <WorkItemColorStripe issue={issueDetail} />
             {/* sub issues indentation */}
-            {nestingLevel !== 0 && <div style={{ width: subIssueIndentation }} />}
+            {nestingLevel !== 0 && <div className="shrink-0" style={{ width: subIssueIndentation }} />}
 
             {/* sub-issues chevron */}
             <div className="grid size-4 flex-shrink-0 place-items-center">
@@ -460,15 +463,19 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
 
               <div className="my-auto flex h-full w-full items-center justify-between gap-2 truncate">
                 <div className="line-clamp-1 flex w-full items-center gap-1 text-14 text-primary">
-                  <div className="w-full overflow-hidden">
+                  <div className="flex w-full items-center gap-2 overflow-hidden">
                     <Tooltip tooltipContent={issueDetail.name} isMobile={isMobile}>
                       <div
-                        className="h-full w-full cursor-pointer truncate pr-1 text-left text-13 text-primary focus:outline-none"
+                        className="h-full min-w-0 cursor-pointer truncate text-left text-13 text-primary focus:outline-none"
                         tabIndex={-1}
                       >
                         {issueDetail.name}
                       </div>
                     </Tooltip>
+                    {/* a nested row sits right under its parent, so only the color stripe repeats there */}
+                    {!isSubIssue && displayProperties?.parent !== false && (
+                      <IssueParentBadge issue={issueDetail} className="max-w-36 shrink-0" />
+                    )}
                   </div>
                   {!disableUserActions && nestingLevel < 3 && (
                     <Tooltip tooltipContent="Add child" position="top" renderByDefault={false}>

@@ -20,13 +20,14 @@ import type {
 } from "@plane/types";
 import { Row } from "@plane/ui";
 // hooks
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 // plane web imports
 import { useWorkFlowFDragNDrop } from "@/plane-web/components/workflow";
 // local imports
 import type { TRenderQuickActions } from "../list/list-view-types";
 import type { GroupDropLocation } from "../utils";
-import { getGroupByColumns, isWorkspaceLevel } from "../utils";
+import { getGroupByColumns, getSubGroupIssueIds, isWorkspaceLevel, withLoadedEpicColumns } from "../utils";
 import { KanBan } from "./default";
 import { HeaderGroupByCard } from "./headers/group-by-card";
 import { HeaderSubGroupByCard } from "./headers/sub-group-by-card";
@@ -283,21 +284,31 @@ export const KanBanSwimLanes = observer(function KanBanSwimLanes(props: IKanBanS
   } = props;
   // store hooks
   const storeType = useIssueStoreType();
+  const {
+    issue: { getIssueById },
+  } = useIssueDetail();
   // derived values
-  const groupByList = getGroupByColumns({
+  const baseGroupByList = getGroupByColumns({
     groupBy: group_by as GroupByColumnTypes,
     includeNone: true,
     isWorkspaceLevel: isWorkspaceLevel(storeType),
     isEpic: isEpic,
   });
-  const subGroupByList = getGroupByColumns({
+  const baseSubGroupByList = getGroupByColumns({
     groupBy: sub_group_by as GroupByColumnTypes,
     includeNone: true,
     isWorkspaceLevel: isWorkspaceLevel(storeType),
     isEpic: isEpic,
   });
 
-  if (!groupByList || !subGroupByList) return null;
+  if (!baseGroupByList || !baseSubGroupByList) return null;
+
+  const groupByList =
+    group_by === "epic" ? withLoadedEpicColumns(baseGroupByList, groupedIssueIds, getIssueById) : baseGroupByList;
+  const subGroupByList =
+    sub_group_by === "epic"
+      ? withLoadedEpicColumns(baseSubGroupByList, getSubGroupIssueIds(groupedIssueIds), getIssueById)
+      : baseSubGroupByList;
 
   return (
     <div className="relative">

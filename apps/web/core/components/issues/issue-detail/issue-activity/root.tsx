@@ -5,7 +5,6 @@
  */
 
 import { useMemo, useState } from "react";
-import uniq from "lodash-es/uniq";
 import { ChevronRight } from "lucide-react";
 import { observer } from "mobx-react";
 // plane package imports
@@ -45,6 +44,9 @@ export type TActivityOperations = {
 };
 
 const COMMENT_ONLY_FILTERS: TActivityFilters[] = [EActivityFilterType.COMMENT];
+const HISTORY_FILTERS: TActivityFilters[] = defaultActivityFilters.filter(
+  (filter) => filter !== EActivityFilterType.COMMENT
+);
 
 export const IssueActivity = observer(function IssueActivity(props: TIssueActivity) {
   const { workspaceSlug, projectId, issueId, disabled = false, isIntakeIssue = false } = props;
@@ -72,18 +74,17 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   const isGuest = currentUserProjectRole === EUserPermissions.GUEST;
   const isAssigned = issue?.assignee_ids && currentUser?.id ? issue?.assignee_ids.includes(currentUser?.id) : false;
   const isWorklogButtonEnabled = !isIntakeIssue && !isGuest && (isAdmin || isAssigned);
+  // Comments have their own section, so a saved choice about them no longer applies
+  const savedFilters = HISTORY_FILTERS.filter((filter) => selectedFilters?.includes(filter));
+  const historyFilters = savedFilters.length > 0 ? savedFilters : HISTORY_FILTERS;
   // toggle filter
   const toggleFilter = (filter: TActivityFilters) => {
-    if (!selectedFilters) return;
-    let _filters = [];
-    if (selectedFilters.includes(filter)) {
-      if (selectedFilters.length === 1) return selectedFilters; // Ensure at least one filter is applied
-      _filters = selectedFilters.filter((f) => f !== filter);
-    } else {
-      _filters = [...selectedFilters, filter];
+    if (!historyFilters.includes(filter)) {
+      setFilterValue([...historyFilters, filter]);
+      return;
     }
-
-    setFilterValue(uniq(_filters));
+    if (historyFilters.length === 1) return; // Ensure at least one filter is applied
+    setFilterValue(historyFilters.filter((f) => f !== filter));
   };
 
   const toggleSortOrder = () => {
@@ -108,10 +109,6 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
   );
   if (!project) return <></>;
 
-  const filters = selectedFilters || defaultActivityFilters;
-  const showComments = filters.includes(EActivityFilterType.COMMENT);
-  const historyFilters = filters.filter((filter) => filter !== EActivityFilterType.COMMENT);
-
   return (
     <div className="space-y-4">
       {/* comments */}
@@ -131,20 +128,18 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
       </div>
       <div className="space-y-3">
         {!disabled && sortOrder === E_SORT_ORDER.DESC && renderCommentCreationBox}
-        {showComments && (
-          <IssueActivityCommentRoot
-            projectId={projectId}
-            workspaceSlug={workspaceSlug}
-            isIntakeIssue={isIntakeIssue}
-            issueId={issueId}
-            selectedFilters={COMMENT_ONLY_FILTERS}
-            commentsOnly
-            activityOperations={activityOperations}
-            showAccessSpecifier={!!project.anchor}
-            disabled={disabled}
-            sortOrder={sortOrder || E_SORT_ORDER.ASC}
-          />
-        )}
+        <IssueActivityCommentRoot
+          projectId={projectId}
+          workspaceSlug={workspaceSlug}
+          isIntakeIssue={isIntakeIssue}
+          issueId={issueId}
+          selectedFilters={COMMENT_ONLY_FILTERS}
+          commentsOnly
+          activityOperations={activityOperations}
+          showAccessSpecifier={!!project.anchor}
+          disabled={disabled}
+          sortOrder={sortOrder || E_SORT_ORDER.ASC}
+        />
         {!disabled && sortOrder !== E_SORT_ORDER.DESC && renderCommentCreationBox}
       </div>
 
@@ -163,7 +158,7 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
         </button>
         {isActivityOpen && (
           <ActivityFilterRoot
-            selectedFilters={filters}
+            selectedFilters={historyFilters}
             toggleFilter={toggleFilter}
             isIntakeIssue={isIntakeIssue}
             projectId={projectId}

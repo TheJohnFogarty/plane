@@ -12,9 +12,13 @@ import {
   ISSUE_GROUP_BY_OPTIONS,
 } from "@plane/constants";
 import type { IGroupByColumn, TIssue } from "@plane/types";
-import { getGroupByColumns, withLoadedEpicColumns } from "@/components/issues/issue-layouts/utils";
+import { getGroupByColumns, getSubGroupIssueIds, withLoadedEpicColumns } from "@/components/issues/issue-layouts/utils";
 import { ISSUE_FILTER_DEFAULT_DATA, ISSUE_GROUP_BY_KEY } from "@/store/issue/helpers/base-issues.store";
-import { setProjectEpicGroupOptions, withDerivedEpicId } from "@/store/issue/helpers/epic-group-options";
+import {
+  setProjectEpicGroupOptions,
+  withDerivedEpicId,
+  withParentSummary,
+} from "@/store/issue/helpers/epic-group-options";
 
 const parentSummary = (id: string, name: string): TIssue["parent_summary"] => ({
   id,
@@ -24,6 +28,8 @@ const parentSummary = (id: string, name: string): TIssue["parent_summary"] => ({
   project_id: "project-1",
   project_identifier: "PRJ",
 });
+
+const getIdentifier = () => "PRJ";
 
 describe("group by epic wiring", () => {
   it("is offered for the project work items list", () => {
@@ -106,6 +112,19 @@ describe("withLoadedEpicColumns", () => {
     expect(withLoadedEpicColumns(columns, undefined, getIssueById)).toBe(columns);
   });
 
+  it("covers the swimlanes of a sub-grouped board", () => {
+    const grouped = { todo: { "epic-1": ["issue-1"] }, done: { "epic-9": ["issue-2"], None: ["issue-3"] } };
+    expect(getSubGroupIssueIds(grouped)).toEqual({
+      "epic-1": ["issue-1"],
+      "epic-9": ["issue-2"],
+      None: ["issue-3"],
+    });
+    const result = withLoadedEpicColumns(columns, getSubGroupIssueIds(grouped), getIssueById);
+    expect(result.map((column) => column.id)).toEqual(["epic-1", "epic-9", "None"]);
+    expect(getSubGroupIssueIds({ todo: ["issue-1"] })).toEqual({});
+    expect(getSubGroupIssueIds(undefined)).toEqual({});
+  });
+
   it("skips empty groups it cannot name", () => {
     expect(withLoadedEpicColumns(columns, { "epic-7": [] }, getIssueById)).toBe(columns);
   });
@@ -143,5 +162,51 @@ describe("withDerivedEpicId", () => {
   it("keeps an explicit epic_id", () => {
     const data = { parent_id: "epic-5", epic_id: "epic-5" };
     expect(withDerivedEpicId(data, getIssueById)).toBe(data);
+  });
+});
+
+describe("withParentSummary", () => {
+  const issues: Record<string, Partial<TIssue>> = {
+    "epic-1": { id: "epic-1", name: "Checkout", color: "#112233", sequence_id: 4, project_id: "project-1" },
+    // expanded parents are stored without their color
+    "epic-light": { id: "epic-light", name: "Light", sequence_id: 5, project_id: "project-3" },
+  };
+  const getIssueById = (issueId: string) => issues[issueId];
+
+  it("leaves updates that do not touch the parent alone", () => {
+    const data = { name: "Renamed" };
+    expect(withParentSummary(data, getIssueById, getIdentifier)).toBe(data);
+  });
+
+  it("describes the new parent from the store", () => {
+    expect(withParentSummary({ parent_id: "epic-1" }, getIssueById, getIdentifier).parent_summary).toEqual({
+      id: "epic-1",
+      name: "Checkout",
+      color: "#112233",
+      sequence_id: 4,
+      project_id: "project-1",
+      project_identifier: "PRJ",
+    });
+  });
+
+  it("falls back to the epic group list, also for a color the store lacks", () => {
+    setProjectEpicGroupOptions("project-3", [
+      { id: "epic-listed", name: "Listed", sequence_id: 7, color: "#445566" },
+      { id: "epic-light", name: "Light", sequence_id: 5, color: "#778899" },
+    ]);
+    expect(withParentSummary({ parent_id: "epic-listed" }, getIssueById, getIdentifier).parent_summary).toMatchObject({
+      id: "epic-listed",
+      name: "Listed",
+      color: "#445566",
+      project_id: "project-3",
+    });
+    expect(withParentSummary({ parent_id: "epic-light" }, getIssueById, getIdentifier).parent_summary?.color).toBe(
+      "#778899"
+    );
+  });
+
+  it("clears the summary with the parent and keeps it for an unknown parent", () => {
+    expect(withParentSummary({ parent_id: null }, getIssueById, getIdentifier).parent_summary).toBeNull();
+    expect(withParentSummary({ parent_id: "unknown" }, getIssueById, getIdentifier)).toEqual({ parent_id: "unknown" });
   });
 });

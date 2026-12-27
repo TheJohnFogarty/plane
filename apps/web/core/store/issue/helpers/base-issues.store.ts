@@ -52,7 +52,7 @@ import {
   resolveBeginIssuesFetch,
   shouldReuseWarmCollection,
 } from "./collection-ref";
-import { withDerivedEpicId } from "./epic-group-options";
+import { refreshProjectEpicGroupOptions, withDerivedEpicId, withParentSummary } from "./epic-group-options";
 import type { IBaseIssueFilterStore } from "./issue-filter-helper.store";
 
 export type TIssueDisplayFilterOptions = Exclude<TIssueGroupByOptions, null> | "target_date";
@@ -615,6 +615,8 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     // add Issue to Store
     this.addIssue(response, shouldUpdateList);
 
+    if (response.is_epic) refreshProjectEpicGroupOptions(workspaceSlug, projectId);
+
     // If shouldUpdateList is true, call fetchParentStats
     if (shouldUpdateList) await this.fetchParentStats(workspaceSlug, projectId);
 
@@ -639,8 +641,12 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   ) {
     // Store Before state of the issue
     const issueBeforeUpdate = clone(this.rootIssueStore.issues.getIssueById(issueId));
-    // epic_id follows parent_id; keep it local, the server derives its own
-    const localData = withDerivedEpicId(data, this.rootIssueStore.issues.getIssueById);
+    // epic_id and parent_summary follow parent_id; keep them local, the server derives its own
+    const localData = withParentSummary(
+      withDerivedEpicId(data, this.rootIssueStore.issues.getIssueById),
+      this.rootIssueStore.issues.getIssueById,
+      this.rootIssueStore.rootStore.projectRoot.project.getProjectIdentifierById
+    );
     try {
       // Update the Respective Stores
       this.rootIssueStore.issues.updateIssue(issueId, localData);
@@ -657,6 +663,10 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
       // call API to update the issue
       await this.issueService.patchIssue(workspaceSlug, projectId, issueId, data);
+
+      const isEpicChanged = !!issueBeforeUpdate?.is_epic && ("name" in data || "color" in data);
+      const isTypeChanged = "type_id" in data && data.type_id !== issueBeforeUpdate?.type_id;
+      if (isEpicChanged || isTypeChanged) refreshProjectEpicGroupOptions(workspaceSlug, projectId);
 
       // call fetch Parent Stats
       this.fetchParentStats(workspaceSlug, projectId);
@@ -682,6 +692,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     // Male API call
     await this.issueService.deleteIssue(workspaceSlug, projectId, issueId);
+    if (issueBeforeRemoval?.is_epic) refreshProjectEpicGroupOptions(workspaceSlug, projectId);
     // Remove from Respective issue Id list
     runInAction(() => {
       this.removeIssueFromList(issueId);
@@ -704,6 +715,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     this.updateParentStats(issueBeforeArchive, undefined);
     // Male API call
     const response = await this.issueArchiveService.archiveIssue(workspaceSlug, projectId, issueId);
+    if (issueBeforeArchive?.is_epic) refreshProjectEpicGroupOptions(workspaceSlug, projectId);
     // call fetch Parent stats
     this.fetchParentStats(workspaceSlug, projectId);
     runInAction(() => {
@@ -748,6 +760,9 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     return response;
   }
 
+  private hasEpic = (issueIds: string[]) =>
+    issueIds.some((issueId) => !!this.rootIssueStore.issues.getIssueById(issueId)?.is_epic);
+
   /**
    * This is a method to delete issues in bulk
    * @param workspaceSlug
@@ -758,6 +773,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   async removeBulkIssues(workspaceSlug: string, projectId: string, issueIds: string[]) {
     // Make API call to bulk delete issues
     const response = await this.issueService.bulkDeleteIssues(workspaceSlug, projectId, { issue_ids: issueIds });
+    if (this.hasEpic(issueIds)) refreshProjectEpicGroupOptions(workspaceSlug, projectId);
     // call fetch parent stats
     this.fetchParentStats(workspaceSlug, projectId);
     // Remove issues from the store
@@ -778,6 +794,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    */
   bulkArchiveIssues = async (workspaceSlug: string, projectId: string, issueIds: string[]) => {
     const response = await this.issueService.bulkArchiveIssues(workspaceSlug, projectId, { issue_ids: issueIds });
+    if (this.hasEpic(issueIds)) refreshProjectEpicGroupOptions(workspaceSlug, projectId);
 
     runInAction(() => {
       issueIds.forEach((issueId) => {

@@ -19,7 +19,7 @@ import { Spinner, ControlLink, Row } from "@plane/ui";
 import { cn, generateWorkItemLink } from "@plane/utils";
 // components
 import { MultipleSelectEntityAction } from "@/components/core/multiple-select";
-import { IssueProperties } from "@/components/issues/issue-layouts/properties";
+import { IssueParentBadge, IssueProperties, WorkItemColorStripe } from "@/components/issues/issue-layouts/properties";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -186,6 +186,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
           }
         }}
       >
+        <WorkItemColorStripe issue={issue} />
         <div className="flex w-full gap-2 truncate">
           <div className="flex flex-grow items-center gap-2 truncate">
             <div className="flex items-center gap-1">
@@ -226,15 +227,22 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
               {issue.tempId !== undefined ? TEMP_ID_OVERLAY : null}
             </div>
 
-            <Tooltip
-              tooltipContent={issue.name}
-              isMobile={isMobile}
-              position="top-start"
-              disabled={isCurrentBlockDragging}
-              renderByDefault={false}
-            >
-              <p className="cursor-pointer truncate text-body-xs-medium text-primary">{issue.name}</p>
-            </Tooltip>
+            <div className="flex min-w-0 flex-col items-start gap-1 md:flex-row md:items-center md:gap-2">
+              <Tooltip
+                tooltipContent={issue.name}
+                isMobile={isMobile}
+                position="top-start"
+                disabled={isCurrentBlockDragging}
+                renderByDefault={false}
+              >
+                <p className="max-w-full min-w-0 cursor-pointer truncate text-body-xs-medium text-primary">
+                  {issue.name}
+                </p>
+              </Tooltip>
+              {displayProperties?.parent !== false && (
+                <IssueParentBadge issue={issue} className="shrink-0 md:max-w-48" />
+              )}
+            </div>
             {isEpic && displayProperties && (
               <WithDisplayPropertiesHOC
                 displayProperties={displayProperties}
@@ -247,7 +255,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
           </div>
           {!issue?.tempId && (
             <div
-              className={cn("block rounded-sm border border-strong", {
+              className={cn("block self-center rounded-sm border border-strong", {
                 "md:hidden": isSidebarCollapsed,
                 "lg:hidden": !isSidebarCollapsed,
               })}

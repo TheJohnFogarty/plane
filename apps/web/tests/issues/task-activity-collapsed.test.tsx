@@ -14,7 +14,11 @@ vi.mock("@/hooks/store/user", () => ({
 }));
 vi.mock("@/components/comments/comment-create", () => ({ CommentCreate: () => <div data-testid="comment-box" /> }));
 vi.mock("@/plane-web/components/issues/worklog/activity/filter-root", () => ({
-  ActivityFilterRoot: () => <div data-testid="activity-filter" />,
+  ActivityFilterRoot: (props: { selectedFilters: string[]; toggleFilter: (filter: string) => void }) => (
+    <button type="button" data-testid="activity-filter" onClick={() => props.toggleFilter("STATE")}>
+      {props.selectedFilters.join(",")}
+    </button>
+  ),
 }));
 vi.mock("@/plane-web/components/issues/worklog/activity/worklog-create-button", () => ({
   IssueActivityWorklogCreateButton: () => null,
@@ -42,5 +46,21 @@ describe("task activity", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByTestId("history").textContent).not.toContain("COMMENT");
     expect(screen.getByTestId("activity-filter")).toBeTruthy();
+  });
+
+  it("shows comments even when a saved filter excludes them", () => {
+    localStorage.setItem("issue_activity_filters", JSON.stringify(["ACTIVITY"]));
+    render(<IssueActivity workspaceSlug="ws" projectId="project" issueId="task" />);
+    expect(screen.getByTestId("comments").textContent).toBe("COMMENT");
+  });
+
+  it("shows the whole history when only comments were saved, and keeps at least one filter on", async () => {
+    localStorage.setItem("issue_activity_filters", JSON.stringify(["COMMENT"]));
+    render(<IssueActivity workspaceSlug="ws" projectId="project" issueId="task" />);
+    await userEvent.click(screen.getByRole("button", { name: "common.activity" }));
+    expect(screen.getByTestId("history").textContent).toBe("ACTIVITY,STATE,ASSIGNEE");
+
+    await userEvent.click(screen.getByTestId("activity-filter"));
+    expect(screen.getByTestId("history").textContent).toBe("ACTIVITY,ASSIGNEE");
   });
 });

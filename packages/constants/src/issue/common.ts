@@ -146,6 +146,7 @@ export const ISSUE_ORDER_BY_OPTIONS: {
 ];
 
 export const ISSUE_DISPLAY_PROPERTIES_KEYS: TIssueDisplayPropertyKey[] = [
+  "parent",
   "assignee",
   "start_date",
   "due_date",

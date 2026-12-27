@@ -10,7 +10,7 @@ from rest_framework import status
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from plane.app.views.search.issue import IssueSearchEndpoint
-from plane.db.models import Issue, Project, ProjectMember, State, Workspace, WorkspaceMember
+from plane.db.models import Issue, IssueType, Project, ProjectMember, State, Workspace, WorkspaceMember
 
 
 @pytest.mark.unit
@@ -21,7 +21,8 @@ def test_search_returns_saved_color(db, create_user):
     ProjectMember.objects.create(project=project, member=create_user, role=20, is_active=True)
     state = State.objects.create(name="Todo", project=project, workspace=workspace, group="backlog", default=True)
     common = {"project": project, "workspace": workspace, "state": state, "created_by": create_user}
-    colored = Issue.objects.create(name="Colored", color="#ff8800", **common)
+    epic_type = IssueType.objects.create(workspace=workspace, name="Epic", is_epic=True)
+    colored = Issue.objects.create(name="Colored", color="#ff8800", type=epic_type, **common)
     plain = Issue.objects.create(name="Plain", **common)
 
     request = APIRequestFactory().get("/", {"workspace_search": "false"})

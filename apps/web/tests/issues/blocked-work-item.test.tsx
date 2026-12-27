@@ -13,7 +13,7 @@ import { IssueBlockedBanner } from "@/components/issues/issue-detail-widgets/blo
 const setToast = vi.hoisted(() => vi.fn());
 const store = vi.hoisted(() => ({
   blockers: [] as string[],
-  issues: {} as Record<string, { state_id: string | null }>,
+  issues: {} as Record<string, { state_id: string | null; state__group?: TStateGroups | null }>,
   states: {} as Record<string, { name: string; group: TStateGroups }>,
 }));
 
@@ -65,9 +65,9 @@ describe("summarizeOpenBlockers", () => {
     });
   });
 
-  it("groups open blockers by state and counts unknown states in the total only", () => {
+  it("groups open blockers by state and counts states that are not loaded in the total only", () => {
     store.issues.c = { state_id: "doing" };
-    store.issues.d = { state_id: "not-loaded" };
+    store.issues.d = { state_id: "not-loaded", state__group: "started" };
     expect(summarizeOpenBlockers(store.blockers, getIssue, getState)).toEqual({
       total: 4,
       byState: [
@@ -75,6 +75,22 @@ describe("summarizeOpenBlockers", () => {
         { name: "In Progress", count: 1 },
       ],
     });
+  });
+
+  it("uses the state group sent with the relation when the state is not loaded", () => {
+    store.issues.a = { state_id: "other-project-done", state__group: "completed" };
+    store.issues.b = { state_id: "unknown" };
+    expect(summarizeOpenBlockers(store.blockers, getIssue, getState).total).toBe(0);
+  });
+
+  it("prefers the loaded state over an older group sent with the relation", () => {
+    store.issues.a = { state_id: "done", state__group: "started" };
+    expect(summarizeOpenBlockers(["a"], getIssue, getState).total).toBe(0);
+  });
+
+  it("counts a blocker without a state, as the server does", () => {
+    store.issues.a = { state_id: null };
+    expect(summarizeOpenBlockers(["a"], getIssue, getState).total).toBe(1);
   });
 
   it("ignores blockers that are not loaded and handles no relations", () => {

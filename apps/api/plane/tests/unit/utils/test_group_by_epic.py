@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 import pytest
+from django.utils import timezone
 
 from plane.db.models import Issue, IssueType, Project
 from plane.utils.grouper import issue_group_values, issue_on_results, issue_queryset_grouper
@@ -114,3 +115,18 @@ def test_epic_group_filter_matches_one_group(epic_board):
         "Untyped",
     }
     assert hierarchy_filters_q({}) == hierarchy_filters_q({"epic": ""})
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+def test_children_of_an_archived_epic_are_grouped_under_none(epic_board, workspace):
+    project, epic = epic_board["project"], epic_board["epic"]
+    Issue.objects.filter(pk=epic.pk).update(archived_at=timezone.now())
+
+    rows = issue_on_results(_board_queryset(project), "epic_id", None)
+    assert {row["name"]: row["epic_id"] for row in rows}["In epic"] is None
+    assert epic.id not in issue_group_values("epic_id", workspace.slug, project_id=project.id)
+
+    issues = Issue.issue_objects.filter(project=project)
+    assert issues.filter(epic_group_q("None"), name="In epic").exists()
+    assert not issues.filter(epic_group_q(str(epic.id))).exists()

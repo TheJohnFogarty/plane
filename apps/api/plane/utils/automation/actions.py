@@ -24,6 +24,7 @@ from plane.db.models import (
 )
 from plane.utils.content_validator import validate_html_content
 from plane.utils.issue_assignees import live_assignee_ids, live_assignee_names
+from plane.utils.issue_blockers import blocked_completion_error
 
 
 TEMPLATE_RE = re.compile(r"\{\{\s*([a-zA-Z0-9_]+)\s*\}\}")
@@ -201,8 +202,12 @@ def execute_change_property(issue: Issue, config: dict, actor) -> dict:
 
     elif property_name == "state":
         state_id = value
-        if not State.objects.filter(pk=state_id, project_id=issue.project_id).exists():
+        state = State.objects.filter(pk=state_id, project_id=issue.project_id).first()
+        if not state:
             raise ValueError("Invalid state for project")
+        blocked_error = blocked_completion_error(issue, state)
+        if blocked_error:
+            raise ValueError(blocked_error["error"])
         issue.state_id = state_id
         update_fields.append("state_id")
         requested["state_id"] = str(state_id)

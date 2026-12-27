@@ -245,12 +245,15 @@ export const WorkItemPropertyEditor = observer(function WorkItemPropertyEditor(p
         />
       </SidebarPropertyListItem>
 
-      <WorkItemColorPicker
-        key={`${issue.id}-${issue.color ?? ""}`}
-        color={issue.color ?? ""}
-        disabled={disabled}
-        onChange={(color) => issueOperations.update(workspaceSlug, projectId, issueId, { color })}
-      />
+      {/* Other work items inherit their parent epic's color. */}
+      {issue.is_epic && (
+        <WorkItemColorPicker
+          key={`${issue.id}-${issue.color ?? ""}`}
+          color={issue.color ?? ""}
+          disabled={disabled}
+          onChange={(color) => issueOperations.update(workspaceSlug, projectId, issueId, { color })}
+        />
+      )}
 
       <SidebarPropertyListItem icon={LabelPropertyIcon} label={t("common.labels")}>
         <IssueLabel workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} disabled={disabled} />

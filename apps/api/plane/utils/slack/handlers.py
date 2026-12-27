@@ -42,6 +42,7 @@ from plane.db.models import (
 )
 from plane.utils.issue_property import apply_value_to_model
 from plane.utils.issue_assignees import live_assignee_ids
+from plane.utils.issue_blockers import blocked_completion_error
 from plane.utils.slack.blocks import (
     connect_gate_blocks,
     create_issue_modal,
@@ -749,7 +750,7 @@ def _handle_block_actions(connection, payload: dict, *, allow_trigger: bool = Tr
                     "Change state",
                     "state",
                     options,
-                    {"issue_id": str(issue.id)},
+                    {"issue_id": str(issue.id), "channel_id": channel_id},
                 ),
             )
         elif kind == "priority":
@@ -884,6 +885,11 @@ def handle_select_property_submission(connection, payload: dict) -> None:
         return
     if callback == "issue_state_submission":
         state_id = (values.get("state", {}).get("state", {}).get("selected_option") or {}).get("value")
+        blocked_error = blocked_completion_error(issue, State.objects.filter(pk=state_id).first())
+        if blocked_error:
+            if metadata.get("channel_id"):
+                post_ephemeral(connection, metadata["channel_id"], user_id, blocked_error["error"])
+            return
         current = {"state": str(issue.state_id) if issue.state_id else None}
         issue.state_id = state_id
         issue.save(update_fields=["state_id", "updated_at"])

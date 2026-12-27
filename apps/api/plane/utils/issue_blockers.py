@@ -8,7 +8,7 @@ A relation row with relation_type "blocked_by" reads: `issue` is blocked by `rel
 A blocker is resolved once it is completed or cancelled.
 """
 
-from plane.db.models import IssueRelation
+from plane.db.models import Issue, IssueRelation
 from plane.db.models.state import StateGroup
 
 BLOCKED_BY = "blocked_by"
@@ -21,11 +21,15 @@ MAX_TRAVERSAL_DEPTH = 1000
 
 
 def open_blocker_relations(issue_ids):
-    """Relations whose blocker is still unresolved, for the given blocked work items."""
-    return (
-        IssueRelation.objects.filter(issue_id__in=issue_ids, relation_type=BLOCKED_BY)
-        .filter(related_issue__deleted_at__isnull=True)
-        .exclude(related_issue__state__group__in=RESOLVED_STATE_GROUPS)
+    """Relations whose blocker is still unresolved, for the given blocked work items.
+
+    Uses the same visibility as the relations list, so a hidden blocker (deleted, archived,
+    draft, triage or in an archived project) never blocks.
+    """
+    return IssueRelation.objects.filter(
+        issue_id__in=issue_ids,
+        relation_type=BLOCKED_BY,
+        related_issue__in=Issue.issue_objects.exclude(state__group__in=RESOLVED_STATE_GROUPS),
     )
 
 

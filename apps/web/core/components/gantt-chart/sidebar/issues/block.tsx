@@ -15,6 +15,7 @@ import { cn } from "@plane/utils";
 import { MultipleSelectEntityAction } from "@/components/core/multiple-select";
 import { IssueGanttSidebarBlock } from "@/components/issues/issue-layouts/gantt/blocks";
 import { IssueGanttSidebarStateChip } from "@/components/issues/issue-layouts/gantt/state-chip";
+import { WorkItemColorStripe } from "@/components/issues/issue-layouts/properties/color-stripe";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
@@ -73,7 +74,7 @@ export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Pr
     >
       <Row
         className={cn(
-          "group flex w-full min-w-0 items-center gap-2 overflow-hidden bg-layer-transparent pr-4 hover:bg-layer-transparent-hover",
+          "group relative flex w-full min-w-0 items-center gap-2 overflow-hidden bg-layer-transparent pr-4 hover:bg-layer-transparent-hover",
           {
             "bg-layer-transparent-hover": isBlockHoveredOn,
             "bg-accent-primary/5 hover:bg-accent-primary/10": isIssueSelected,
@@ -84,6 +85,7 @@ export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Pr
           height: `${BLOCK_HEIGHT}px`,
         }}
       >
+        <WorkItemColorStripe issue={block.data} />
         {enableSelection && selectionHelpers && (
           <div className="absolute left-1 flex items-center gap-2">
             <MultipleSelectEntityAction
@@ -126,7 +128,7 @@ export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Pr
               ) : null}
             </div>
             <div className="min-w-0 flex-1 overflow-hidden">
-              <IssueGanttSidebarBlock issueId={block.data.id} isEpic={isEpic} />
+              <IssueGanttSidebarBlock issueId={block.data.id} isEpic={isEpic} isNested={nestingLevel > 0} />
             </div>
             {nestingLevel < 3 ? (
               <Tooltip tooltipContent="Add child" position="top" renderByDefault={false}>

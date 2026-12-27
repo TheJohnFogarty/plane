@@ -127,7 +127,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
         },
       },
       kanban: {
-        display_properties: [...ISSUE_DISPLAY_PROPERTIES_KEYS, "parent"],
+        display_properties: ISSUE_DISPLAY_PROPERTIES_KEYS,
         display_filters: {
           group_by: ["state_detail.group", "priority", "project", "labels"],
           order_by: ["sort_order", "-created_at", "-updated_at", "start_date", "-priority"],
@@ -235,7 +235,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
         },
       },
       kanban: {
-        display_properties: [...ISSUE_DISPLAY_PROPERTIES_KEYS, "parent"],
+        display_properties: ISSUE_DISPLAY_PROPERTIES_KEYS,
         display_filters: {
           group_by: ["state", "priority", "cycle", "module", "labels", "assignees", "created_by"],
           sub_group_by: ["state", "priority", "cycle", "module", "labels", "assignees", "created_by", null],
@@ -248,7 +248,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
         },
       },
       calendar: {
-        display_properties: ["key", "issue_type"],
+        display_properties: ["parent", "key", "issue_type"],
         display_filters: {
           type: ["active", "backlog"],
         },
@@ -270,7 +270,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
         },
       },
       gantt_chart: {
-        display_properties: ["key", "issue_type"],
+        display_properties: ["parent", "key", "issue_type"],
         display_filters: {
           order_by: ["sort_order", "-created_at", "-updated_at", "start_date", "-priority"],
           type: ["active", "backlog"],

@@ -36,9 +36,10 @@ import { IssueIdentifier } from "@/plane-web/components/issues/issue-details/iss
 // local components
 import { IssueStats } from "@/plane-web/components/issues/issue-layouts/issue-stats";
 import type { TRenderQuickActions } from "../list/list-view-types";
-import { KanbanParentBadge } from "./parent-badge";
 import { IssueProperties } from "../properties/all-properties";
+import { IssueParentBadge } from "../properties/parent-badge";
 import { WithDisplayPropertiesHOC } from "../properties/with-display-properties-HOC";
+import { useWorkItemColor } from "../properties/work-item-color";
 
 interface IssueBlockProps {
   issueId: string;
@@ -99,15 +100,19 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
   return (
     <>
       <div className="relative">
-        {issue.project_id && (
-          <IssueIdentifier
-            issueId={issue.id}
-            projectId={issue.project_id}
-            size="xs"
-            variant="tertiary"
-            displayProperties={displayProperties}
-          />
-        )}
+        {/* right padding keeps the tag clear of the quick actions button */}
+        <div className="flex items-center gap-2 pr-6">
+          {issue.project_id && (
+            <IssueIdentifier
+              issueId={issue.id}
+              projectId={issue.project_id}
+              size="xs"
+              variant="tertiary"
+              displayProperties={displayProperties}
+            />
+          )}
+          {displayProperties?.parent !== false && <IssueParentBadge issue={issue} className="py-0" />}
+        </div>
         <div
           className={cn("absolute -top-1 right-0", {
             "hidden group-hover/kanban-block:block": !isMobile,
@@ -128,8 +133,6 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
           <span>{issue.name}</span>
         </div>
       </Tooltip>
-
-      {displayProperties?.parent !== false && <KanbanParentBadge issue={issue} />}
 
       <IssueProperties
         className="flex flex-wrap items-center gap-2 pt-1.5 whitespace-nowrap text-tertiary"
@@ -184,6 +187,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
   const handleIssuePeekOverview = (issue: TIssue) => handleRedirection(workspaceSlug, issue, isMobile);
 
   const issue = useIssueById(issueId);
+  const color = useWorkItemColor(issue);
 
   const { setIsDragging: setIsKanbanDragging } = useKanbanView();
 
@@ -287,11 +291,7 @@ export const KanbanIssueBlock = observer(function KanbanIssueBlock(props: IssueB
             { "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id) },
             { "z-[100] bg-layer-1": isCurrentBlockDragging }
           )}
-          style={
-            /^#[0-9a-f]{6}$/i.test(issue.color ?? "")
-              ? { borderInlineStartColor: issue.color, borderInlineStartWidth: 3 }
-              : undefined
-          }
+          style={color ? { borderInlineStartColor: color, borderInlineStartWidth: 3 } : undefined}
           onClick={() => handleIssuePeekOverview(issue)}
           disabled={!!issue?.tempId}
         >

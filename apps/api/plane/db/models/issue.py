@@ -156,6 +156,7 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
             self.description_json = normalize_description_json(self.description_json)
         self._ensure_default_state()
         kwargs = self._sync_completed_at(kwargs)
+        kwargs = self._clear_inherited_color(kwargs)
 
         if self._state.adding:
             with transaction.atomic():
@@ -228,6 +229,19 @@ class Issue(ChangeTrackerMixin, ProjectBaseModel):
         update_fields = kwargs.get("update_fields")
         if update_fields is not None:
             kwargs["update_fields"] = list(set(update_fields) | {"completed_at"})
+        return kwargs
+
+    def _clear_inherited_color(self, kwargs):
+        """Only epics own a color; other work items inherit their parent epic's. Returns kwargs."""
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and not {"color", "type", "type_id"} & set(update_fields):
+            return kwargs
+        if not self.color or (self.type and self.type.is_epic):
+            return kwargs
+
+        self.color = ""
+        if update_fields is not None:
+            kwargs["update_fields"] = set(update_fields) | {"color"}
         return kwargs
 
 
