@@ -51,14 +51,18 @@ export const notifyCircularBlocker = (error: unknown, t: TTranslator): boolean =
 export type TOpenBlockerSummary = {
   /** Number of blockers that are neither completed nor cancelled */
   total: number;
-  /** Open blockers per state name, in first-seen order. Blockers with an unknown state are only in `total`. */
+  /** Open blockers per state name, in first-seen order. Blockers whose state is not loaded are only in `total`. */
   byState: { name: string; count: number }[];
 };
 
-/** Counts the blockers of a work item that are not finished yet, grouped by state. */
+/**
+ * Counts the blockers of a work item that are not finished yet, grouped by state.
+ * States of projects the viewer has not joined are not loaded, so the group sent with the
+ * relation is used for those. A blocker whose state group is unknown is not counted.
+ */
 export const summarizeOpenBlockers = (
   blockerIds: string[] | undefined,
-  getIssueById: (issueId: string) => Pick<TIssue, "state_id"> | undefined,
+  getIssueById: (issueId: string) => Pick<TIssue, "state_id" | "state__group"> | undefined,
   getStateById: (stateId: string | null | undefined) => Pick<IState, "name" | "group"> | undefined
 ): TOpenBlockerSummary => {
   const counts = new Map<string, number>();
@@ -67,7 +71,8 @@ export const summarizeOpenBlockers = (
     const blocker = getIssueById(blockerId);
     if (!blocker) continue;
     const state = getStateById(blocker.state_id);
-    if (state && RESOLVED_STATE_GROUPS.has(state.group)) continue;
+    const stateGroup = state?.group ?? blocker.state__group;
+    if (blocker.state_id && (!stateGroup || RESOLVED_STATE_GROUPS.has(stateGroup))) continue;
     total += 1;
     if (state) counts.set(state.name, (counts.get(state.name) ?? 0) + 1);
   }

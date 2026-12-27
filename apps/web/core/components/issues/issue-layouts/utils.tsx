@@ -257,6 +257,20 @@ export const withLoadedEpicColumns = (
   return [...columns.slice(0, noneIndex), ...missing, ...columns.slice(noneIndex)];
 };
 
+/** Work item ids per swimlane of a sub-grouped board, merged across its columns. */
+export const getSubGroupIssueIds = (
+  groupedIssueIds: TGroupedIssues | TSubGroupedIssues | undefined
+): TGroupedIssues => {
+  const subGroups: TGroupedIssues = {};
+  for (const group of Object.values<string[] | TGroupedIssues>(groupedIssueIds ?? {})) {
+    if (Array.isArray(group)) continue;
+    for (const [subGroupId, issueIds] of Object.entries(group)) {
+      subGroups[subGroupId] = [...(subGroups[subGroupId] ?? []), ...issueIds];
+    }
+  }
+  return subGroups;
+};
+
 const getStateColumns = ({ projectId }: TGetColumns): IGroupByColumn[] | undefined => {
   const { getProjectStates, projectStates } = store.state;
   const _states = projectId ? getProjectStates(projectId) : projectStates;

@@ -106,6 +106,7 @@ def test_sub_issues_payload_marks_epic_children(sub_issues_context):
         workspace=ctx["workspace"],
         state=State.objects.get(project=ctx["project"], default=True),
         type=ctx["epic_type"],
+        color="#8250df",
         parent=ctx["parent"],
         created_by=ctx["user"],
     )
@@ -128,3 +129,4 @@ def test_sub_issues_payload_marks_epic_children(sub_issues_context):
     assert str(epic_child.id) in by_id
     assert by_id[str(epic_child.id)]["is_epic"] is True
     assert str(by_id[str(epic_child.id)]["type_id"]) == str(ctx["epic_type"].id)
+    assert by_id[str(epic_child.id)]["color"] == "#8250df"

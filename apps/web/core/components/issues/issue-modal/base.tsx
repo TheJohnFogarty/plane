@@ -25,6 +25,7 @@ import { useIssuesActions } from "@/hooks/use-issues-actions";
 import type { TPendingAttachment } from "@/helpers/create-issue-attachments";
 import { addPendingAttachments } from "@/helpers/create-issue-attachments";
 import { createWorkItem } from "@/helpers/create-work-item";
+import { notifyBlockedCompletion } from "../blocked-work-item";
 import { CreateIssueToastActionItems } from "../create-issue-toast-action-items";
 import { DraftIssueLayout } from "./draft-issue-layout";
 import { IssueFormRoot } from "./form";
@@ -75,7 +76,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     useIssueModal();
   const { getProjectByIdentifier } = useProject();
   // current store details
-  const { createIssue, updateIssue } = useIssuesActions(storeType);
+  const { createIssue, updateIssue } = useIssuesActions(storeType, { throwOnBlockedCompletion: true });
   // derived values
   const routerProjectIdentifier = workItem?.toString().split("-")[0];
   const projectIdFromRouter = routerProjectIdentifier ? getProjectByIdentifier(routerProjectIdentifier)?.id : undefined;
@@ -313,6 +314,8 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
       handleClose();
     } catch (error: any) {
       console.error(error);
+      // nothing was saved: rethrow so the form keeps what the user entered
+      if (notifyBlockedCompletion(error, t)) throw error;
       setToast({
         type: TOAST_TYPE.ERROR,
         title: t("error"),

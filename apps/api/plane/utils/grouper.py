@@ -97,9 +97,9 @@ def annotate_issue_relation_ids(queryset: QuerySet[Issue], skip: Optional[Iterab
             )
             .values("summary")[:1]
         ),
-        # Parent id only when the parent is an Epic; drives group_by=epic_id.
+        # Parent id only when the parent is an Epic that is not archived; drives group_by=epic_id.
         "epic_id": Case(
-            When(parent__type__is_epic=True, then=F("parent_id")),
+            When(parent__type__is_epic=True, parent__archived_at__isnull=True, then=F("parent_id")),
             default=Value(None),
             output_field=UUIDField(null=True),
         ),

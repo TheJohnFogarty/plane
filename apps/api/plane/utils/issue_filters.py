@@ -384,17 +384,24 @@ def exclude_epics_q(prefix=""):
 
 
 def epic_group_q(value, prefix=""):
-    """Work items grouped under one Epic; "None" is everything without an Epic parent."""
+    """Work items grouped under one Epic; "None" is everything without an active Epic parent."""
     if str(value) == "None":
         return (
             Q(**{f"{prefix}parent__isnull": True})
             | Q(**{f"{prefix}parent__type__isnull": True})
             | Q(**{f"{prefix}parent__type__is_epic": False})
+            | Q(**{f"{prefix}parent__archived_at__isnull": False})
         )
     epic_ids = filter_valid_uuids([str(value)])
     if not epic_ids:
         return Q(**{f"{prefix}pk__in": []})
-    return Q(**{f"{prefix}parent_id": epic_ids[0], f"{prefix}parent__type__is_epic": True})
+    return Q(
+        **{
+            f"{prefix}parent_id": epic_ids[0],
+            f"{prefix}parent__type__is_epic": True,
+            f"{prefix}parent__archived_at__isnull": True,
+        }
+    )
 
 
 def _truthy(value):

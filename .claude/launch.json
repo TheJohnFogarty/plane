@@ -4,7 +4,7 @@
     {
       "name": "plane-dev",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "PATH=/opt/homebrew/Cellar/node@24/24.23.0/bin:$PATH exec pnpm dev"],
+      "runtimeArgs": ["-c", "PATH=/opt/homebrew/opt/node@24/bin:$PATH exec pnpm dev"],
       "port": 3000
     }
   ]

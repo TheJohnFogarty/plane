@@ -12,6 +12,7 @@ export type TEpicGroupOption = {
   id: string;
   name: string;
   sequence_id: number;
+  color?: string;
 };
 
 /**
@@ -37,17 +38,26 @@ export const fetchProjectEpicGroupOptions = async (workspaceSlug: string, projec
     epic: true,
   });
   const options = epics
-    .map(({ id, name, sequence_id }) => ({ id, name, sequence_id }))
+    .map(({ id, name, sequence_id, color }) => ({ id, name, sequence_id, color }))
     .toSorted((a, b) => a.sequence_id - b.sequence_id);
   setProjectEpicGroupOptions(projectId, options);
   return options;
 };
 
-const isKnownEpicGroupOption = (issueId: string): boolean => {
-  for (const options of epicGroupOptions.values()) {
-    if (options.some((option) => option.id === issueId)) return true;
+/** Reloads a project's epic groups after one of its epics changed, if they were loaded before. */
+export const refreshProjectEpicGroupOptions = (workspaceSlug: string, projectId: string) => {
+  if (!epicGroupOptions.has(projectId)) return;
+  fetchProjectEpicGroupOptions(workspaceSlug, projectId).catch(() => {
+    // the groups already loaded stay in place
+  });
+};
+
+const findEpicGroupOption = (issueId: string): (TEpicGroupOption & { project_id: string }) | undefined => {
+  for (const [project_id, options] of epicGroupOptions) {
+    const option = options.find(({ id }) => id === issueId);
+    if (option) return { ...option, project_id };
   }
-  return false;
+  return undefined;
 };
 
 type TEpicLookup = (issueId: string) => Pick<TIssue, "id" | "is_epic"> | undefined;
@@ -60,6 +70,40 @@ export const withDerivedEpicId = (data: Partial<TIssue>, getIssueById: TEpicLook
   if (!("parent_id" in data) || "epic_id" in data) return data;
   const parentId = data.parent_id;
   if (!parentId) return { ...data, epic_id: null };
-  const isEpic = getIssueById(parentId)?.is_epic || isKnownEpicGroupOption(parentId);
+  const isEpic = getIssueById(parentId)?.is_epic || !!findEpicGroupOption(parentId);
   return { ...data, epic_id: isEpic ? parentId : null };
+};
+
+type TParentLookup = (
+  issueId: string
+) => Partial<Pick<TIssue, "name" | "color" | "sequence_id" | "project_id">> | undefined;
+
+/**
+ * `parent_summary` is sent by the server with each work item. When a local update changes the
+ * parent, rebuild it from what is loaded so the epic tag and color follow immediately.
+ */
+export const withParentSummary = (
+  data: Partial<TIssue>,
+  getIssueById: TParentLookup,
+  getProjectIdentifierById: (projectId: string) => string | undefined
+): Partial<TIssue> => {
+  if (!("parent_id" in data) || "parent_summary" in data) return data;
+  const parentId = data.parent_id;
+  if (!parentId) return { ...data, parent_summary: null };
+  const parent = getIssueById(parentId);
+  const option = findEpicGroupOption(parentId);
+  const name = parent?.name ?? option?.name;
+  const projectId = parent?.project_id ?? option?.project_id;
+  if (!name || !projectId) return data;
+  return {
+    ...data,
+    parent_summary: {
+      id: parentId,
+      name,
+      color: parent?.color ?? option?.color ?? "",
+      sequence_id: parent?.sequence_id ?? option?.sequence_id ?? 0,
+      project_id: projectId,
+      project_identifier: getProjectIdentifierById(projectId) ?? "",
+    },
+  };
 };

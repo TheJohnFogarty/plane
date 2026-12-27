@@ -5,7 +5,7 @@
 import pytest
 
 from plane.app.serializers import IssueCreateSerializer, IssueDetailSerializer
-from plane.db.models import Issue, Project
+from plane.db.models import Issue, IssueType, Project
 from plane.utils.grouper import issue_on_results, issue_queryset_grouper
 from plane.utils.issue_query import annotate_issue_detail_qs
 
@@ -32,7 +32,8 @@ def test_color_validation(color, valid):
 @pytest.mark.django_db
 def test_board_parent_summary_survives_parent_filtering_and_updates(workspace, django_assert_num_queries):
     project = Project.objects.create(name="Board", identifier="BOARD", workspace=workspace)
-    parent = Issue.objects.create(name="Epic", project=project, workspace=workspace, color="#8250df")
+    epic_type = IssueType.objects.create(workspace=workspace, name="Epic", is_epic=True)
+    parent = Issue.objects.create(name="Epic", project=project, workspace=workspace, type=epic_type, color="#8250df")
     child = Issue.objects.create(name="Task", project=project, workspace=workspace, parent=parent)
 
     def rows(group=None):
@@ -57,6 +58,33 @@ def test_board_parent_summary_survives_parent_filtering_and_updates(workspace, d
     child.parent = None
     child.save()
     assert rows()[0]["parent_summary"] is None
+
+
+@pytest.mark.unit
+@pytest.mark.django_db
+def test_only_epics_keep_a_color(workspace):
+    project = Project.objects.create(name="Board", identifier="BOARD", workspace=workspace)
+    epic_type = IssueType.objects.create(workspace=workspace, name="Epic", is_epic=True)
+    task_type = IssueType.objects.create(workspace=workspace, name="Task", is_epic=False)
+
+    def saved_color(issue):
+        return Issue.objects.values_list("color", flat=True).get(pk=issue.pk)
+
+    common = {"project": project, "workspace": workspace, "color": "#8250df"}
+    epic = Issue.objects.create(name="Epic", type=epic_type, **common)
+    task = Issue.objects.create(name="Task", type=task_type, parent=epic, **common)
+    untyped = Issue.objects.create(name="Untyped", **common)
+    assert [saved_color(issue) for issue in (epic, task, untyped)] == ["#8250df", "", ""]
+
+    serializer = IssueCreateSerializer(task, data={"color": "#123456"}, partial=True)
+    assert serializer.is_valid(), serializer.errors
+    serializer.save()
+    assert saved_color(task) == ""
+
+    # Turning an epic into a task drops the color it owned, even on a partial save.
+    epic.type = task_type
+    epic.save(update_fields=["type"])
+    assert saved_color(epic) == ""
 
 
 @pytest.mark.unit

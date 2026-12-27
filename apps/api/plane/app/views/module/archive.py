@@ -389,6 +389,8 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
                         workspace__slug=slug,
                         project_id=project_id,
                     )
+                    # Restrict the projection before aliasing label color: Issue also has a color field.
+                    .values("labels__name", "labels__color", "labels__id")
                     .annotate(label_name=F("labels__name"))
                     .annotate(color=F("labels__color"))
                     .annotate(label_id=F("labels__id"))
@@ -497,6 +499,8 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
                     workspace__slug=slug,
                     project_id=project_id,
                 )
+                # Restrict the projection before aliasing label color: Issue also has a color field.
+                .values("labels__name", "labels__color", "labels__id")
                 .annotate(label_name=F("labels__name"))
                 .annotate(color=F("labels__color"))
                 .annotate(label_id=F("labels__id"))

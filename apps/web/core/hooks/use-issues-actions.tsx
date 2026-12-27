@@ -35,7 +35,15 @@ export interface IssueActions {
   ) => Promise<void>;
 }
 
-export const useIssuesActions = (storeType: EIssuesStoreType): IssueActions => {
+type TIssuesActionsOptions = {
+  /** Let `updateIssue` reject when a blocked work item cannot be completed, instead of only showing the toast. */
+  throwOnBlockedCompletion?: boolean;
+};
+
+export const useIssuesActions = (
+  storeType: EIssuesStoreType,
+  { throwOnBlockedCompletion = false }: TIssuesActionsOptions = {}
+): IssueActions => {
   const params = useParams();
   const ids = useMemo(
     () => ({
@@ -91,7 +99,7 @@ export const useIssuesActions = (storeType: EIssuesStoreType): IssueActions => {
           await collection.updateIssue?.(projectId, issueId, data);
         } catch (error) {
           // the store has already rolled the change back; explain why instead of failing silently
-          if (!notifyBlockedCompletion(error, t)) throw error;
+          if (throwOnBlockedCompletion || !notifyBlockedCompletion(error, t)) throw error;
         }
       };
     }
@@ -114,5 +122,5 @@ export const useIssuesActions = (storeType: EIssuesStoreType): IssueActions => {
       };
     }
     return actions;
-  }, [ids, issues, issuesFilter, storeType, t]);
+  }, [ids, issues, issuesFilter, storeType, t, throwOnBlockedCompletion]);
 };

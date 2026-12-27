@@ -25,6 +25,7 @@ import { IssueIdentifier } from "@/plane-web/components/issues/issue-details/iss
 import { IssueStats } from "@/plane-web/components/issues/issue-layouts/issue-stats";
 // local imports
 import { WorkItemPreviewCard } from "../../preview-card";
+import { IssueParentBadge } from "../properties/parent-badge";
 import { getBlockViewDetails } from "../utils";
 import type { GanttStoreType } from "./base-gantt-root";
 
@@ -105,8 +106,8 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
 });
 
 // rendering issues on gantt sidebar
-export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(props: Props) {
-  const { issueId, isEpic = false } = props;
+export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(props: Props & { isNested?: boolean }) {
+  const { issueId, isEpic = false, isNested = false } = props;
   // router
   const { workspaceSlug: routerWorkspaceSlug } = useParams();
   const workspaceSlug = routerWorkspaceSlug?.toString();
@@ -125,6 +126,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
   // derived values
   const issueDetails = getIssueById(issueId);
   const projectIdentifier = getProjectIdentifierById(issueDetails?.project_id);
+  const displayProperties = issuesFilter?.issueFilters?.displayProperties;
 
   const handleIssuePeekOverview = (e: any) => {
     e.stopPropagation(true);
@@ -156,13 +158,18 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
             projectId={issueDetails.project_id}
             size="xs"
             variant="tertiary"
-            displayProperties={issuesFilter?.issueFilters?.displayProperties}
+            displayProperties={displayProperties}
           />
         ) : null}
-        <div className="min-w-0 flex-1 overflow-hidden">
+        <div className="@container flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
           <Tooltip tooltipContent={issueDetails?.name} isMobile={isMobile}>
-            <span className="block truncate text-13 font-medium">{issueDetails?.name}</span>
+            <span className="block min-w-0 truncate text-13 font-medium">{issueDetails?.name}</span>
           </Tooltip>
+          {/* A nested row sits right under its parent, and a narrow sidebar needs the room for the
+              title, so only the color stripe shows there. */}
+          {issueDetails && !isNested && displayProperties?.parent !== false && (
+            <IssueParentBadge issue={issueDetails} className="hidden max-w-[45%] shrink-0 @[12rem]:flex" />
+          )}
         </div>
       </div>
     </ControlLink>

@@ -6,7 +6,7 @@
 
 // plane imports
 import type { TActivityFilters, TActivityFilterOption } from "@plane/constants";
-import { ACTIVITY_FILTER_TYPE_OPTIONS } from "@plane/constants";
+import { ACTIVITY_FILTER_TYPE_OPTIONS, EActivityFilterType } from "@plane/constants";
 // components
 import { ActivityFilter } from "@/components/issues/issue-detail/issue-activity";
 
@@ -20,15 +20,18 @@ export type TActivityFilterRoot = {
 export function ActivityFilterRoot(props: TActivityFilterRoot) {
   const { selectedFilters, toggleFilter } = props;
 
-  const filters: TActivityFilterOption[] = Object.entries(ACTIVITY_FILTER_TYPE_OPTIONS).map(([key, value]) => {
-    const filterKey = key as TActivityFilters;
-    return {
-      key: filterKey,
-      labelTranslationKey: value.labelTranslationKey,
-      isSelected: selectedFilters.includes(filterKey),
-      onClick: () => toggleFilter(filterKey),
-    };
-  });
+  // comments are always shown in their own section
+  const filters: TActivityFilterOption[] = Object.entries(ACTIVITY_FILTER_TYPE_OPTIONS)
+    .filter(([key]) => key !== EActivityFilterType.COMMENT)
+    .map(([key, value]) => {
+      const filterKey = key as TActivityFilters;
+      return {
+        key: filterKey,
+        labelTranslationKey: value.labelTranslationKey,
+        isSelected: selectedFilters.includes(filterKey),
+        onClick: () => toggleFilter(filterKey),
+      };
+    });
 
   return <ActivityFilter selectedFilters={selectedFilters} filterOptions={filters} />;
 }

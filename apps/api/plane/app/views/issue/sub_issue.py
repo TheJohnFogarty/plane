@@ -161,6 +161,7 @@ class SubIssuesEndpoint(BaseAPIView):
             sub_issues.values(
                 "id",
                 "name",
+                "color",
                 "state_id",
                 "sort_order",
                 "completed_at",
